@@ -75,7 +75,7 @@
       <uxap:subSections>
         <uxap:ObjectPageSubSection id="sub_Comment" title="Comments" showTitle="false">
           <uxap:blocks>
-            <Table id="table_Comment" growing="true" growingThreshold="20" mode="{= ${ui>/editMode} ? 'SingleSelectLeft' : 'None' }" selectionChange=".onChildSelectionChange"
+            <Table id="table_Comment" autoPopinMode="true" contextualWidth="Auto" popinLayout="Block" growing="true" growingThreshold="20" mode="{= ${ui>/editMode} ? 'SingleSelectLeft' : 'None' }" selectionChange=".onChildSelectionChange"
               items="{path: '_Comment', parameters: {$$updateGroupId: 'changes', $orderby: 'CommentNo'}}">
               <customData><core:CustomData key="set" value="Comment"/></customData>
               <headerToolbar>
@@ -87,10 +87,10 @@
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
-                <Column id="CommentChildCol_CommentNo" demandPopin="true" minScreenWidth="Tablet"><Text text="Comment"/></Column>
-            <Column id="CommentChildCol_CommentText"><Text text="Comment"/></Column>
-            <Column id="CommentChildCol_CreatedBy"><Text text="Written By"/></Column>
-            <Column id="CommentChildCol_CreatedAt"><Text text="Written At"/></Column>
+                <Column id="CommentChildCol_CommentNo" importance="Low"><Text text="Comment"/></Column>
+            <Column id="CommentChildCol_CommentText" importance="High"><Text text="Comment"/></Column>
+            <Column id="CommentChildCol_CreatedBy" importance="High"><Text text="Written By"/></Column>
+            <Column id="CommentChildCol_CreatedAt" importance="Medium"><Text text="Written At"/></Column>
               </columns>
               <items>
                 <ColumnListItem type="{= ${ui>/editMode} ? 'Inactive' : 'Navigation' }" press=".onChildPress">
