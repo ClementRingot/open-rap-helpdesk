@@ -23,6 +23,7 @@
             <customData><core:CustomData key="action" value="close"/><core:CustomData key="scope" value="object"/><core:CustomData key="owner" value="object"/></customData>
           </Button>
         </uxap:actions>
+        <uxap:navigationActions><Avatar id="userAvatar" initials="{ui>/me/user/initials}" tooltip="{ui>/me/user/name}" displaySize="XS" press=".onUserMenu" visible="{= !!${ui>/me} }" class="sapUiTinyMarginBegin"/></uxap:navigationActions>
       </uxap:ObjectPageDynamicHeaderTitle>
     </uxap:headerTitle>
     <uxap:headerContent><FlexBox wrap="Wrap" alignItems="Start"><VBox id="header_Status" class="sapUiLargeMarginEnd sapUiSmallMarginBottom"><Title text="Status" level="H5" class="sapUiTinyMarginBottom"/><ObjectStatus text="{= ${StatusName} ? ${StatusName} : ${Status} }" state="{= %{StatusCriticality} === 1 ? 'Error' : %{StatusCriticality} === 2 ? 'Warning' : %{StatusCriticality} === 3 ? 'Success' : 'None' }" class="sapMObjectStatusLarge"/></VBox><VBox id="header_Priority" class="sapUiLargeMarginEnd sapUiSmallMarginBottom"><Title text="Priority" level="H5" class="sapUiTinyMarginBottom"/><ObjectStatus text="{= ${PriorityName} ? ${PriorityName} : ${Priority} }" state="{= %{PriorityCriticality} === 1 ? 'Error' : %{PriorityCriticality} === 2 ? 'Warning' : %{PriorityCriticality} === 3 ? 'Success' : 'None' }" class="sapMObjectStatusLarge"/></VBox></FlexBox></uxap:headerContent>
