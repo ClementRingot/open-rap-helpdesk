@@ -1,8 +1,12 @@
 sap.ui.define([
   "sap/ui/core/UIComponent",
   "sap/ui/model/json/JSONModel",
-  "sap/ui/core/Messaging"
-], function (UIComponent, JSONModel, Messaging) {
+  "sap/ui/core/Messaging",
+  "sap/m/ResponsivePopover",
+  "sap/m/VBox",
+  "sap/m/Text",
+  "sap/m/Button"
+], function (UIComponent, JSONModel, Messaging, ResponsivePopover, VBox, Text, Button) {
   "use strict";
 
   return UIComponent.extend("rapt.app.Component", {
@@ -38,15 +42,57 @@ sap.ui.define([
           oUi.setProperty("/shell", { title: sTitle, launchpad: oLaunchpad.title, home: oLaunchpad.home || "/", logo: oLaunchpad.logo || "", user: oLaunchpad.user, logout: oLaunchpad.logout || "" });
           return;
         }
-        // standalone with browser sessions (D115): a shell bar with the user menu and the logout
+        // standalone with browser sessions (D115): no shell bar, the avatar and the user menu
+        // in the title of the pages (D116)
         return fnJson("/auth/me").then(function (oMe) {
           if (oMe && oMe.authenticated && oMe.id) {
             var oUser = { id: oMe.id, name: oMe.name || oMe.id, initials: oMe.initials || "", roles: oMe.roles || [] };
-            oUi.setProperty("/shell", { title: sTitle, launchpad: "", home: "", logo: "", user: oUser, logout: oMe.logout || "" });
+            oUi.setProperty("/me", { user: oUser, logout: oMe.logout || "" });
           }
         });
       });
       this.getRouter().initialize();
+    },
+
+    /**
+     * The menu of the signed-in user, opened by its avatar (the shell bar of the launchpad, D37,
+     * or the title of a page, D116): names, ABAP name (D114), roles and Sign Out.
+     */
+    openUserMenu: function (oOpener) {
+      if (!this._oUserMenu) {
+        var oUi = this.getModel("ui");
+        var oShell = oUi.getProperty("/shell") || oUi.getProperty("/me");
+        // the ABAP name of the user (CreatedBy, Assigned To…), unique per user (D114)
+        var sAbapName = oUi.getProperty("/user") || "";
+        var aItems = [];
+        if (oShell.user.id !== oShell.user.name) {
+          aItems.push(new Text(this.createId("userId"), { text: oShell.user.id }));
+        }
+        if (sAbapName && sAbapName !== String(oShell.user.id).toUpperCase() && sAbapName !== String(oShell.user.name).toUpperCase()) {
+          aItems.push(new Text(this.createId("userAbapName"), { text: "User name: " + sAbapName }));
+        }
+        if (oShell.user.roles && oShell.user.roles.length > 0) {
+          aItems.push(new Text(this.createId("userRoles"), { text: "Roles: " + oShell.user.roles.join(", ") }).addStyleClass("sapUiTinyMarginTop"));
+        }
+        if (!oShell.logout) {
+          aItems.push(new Text({ text: "Development user (no login)" }));
+        }
+        this._oUserMenu = new ResponsivePopover(this.createId("userMenu"), { title: oShell.user.name, placement: "Bottom", contentMinWidth: "12rem" });
+        if (aItems.length > 0) {
+          this._oUserMenu.addContent(new VBox({ items: aItems }).addStyleClass("sapUiSmallMargin"));
+        }
+        if (oShell.logout) {
+          this._oUserMenu.setBeginButton(new Button(this.createId("logout"), {
+            text: "Sign Out",
+            icon: "sap-icon://log",
+            press: function () {
+              window.location.assign(oShell.logout);
+            }
+          }));
+        }
+        this._oUserMenu.setModel(oUi, "ui");
+      }
+      this._oUserMenu.openBy(oOpener);
     },
 
     /** Calls back with the user once known (from $permissions). */

@@ -16,6 +16,11 @@ sap.ui.define([
   "use strict";
 
   return Controller.extend("rapt.app.controller.Object", {
+    /** The avatar in the title of the page, standalone (D116): the menu of the user. */
+    onUserMenu: function (oEvent) {
+      this.getOwnerComponent().openUserMenu(oEvent.getSource());
+    },
+
     onInit: function () {
       this._sSet = this.byId("page").data("set");
       var oRouter = this.getOwnerComponent().getRouter();

@@ -12,6 +12,7 @@
           
           
         </uxap:actions>
+        <uxap:navigationActions><Avatar id="userAvatar" initials="{ui>/me/user/initials}" tooltip="{ui>/me/user/name}" displaySize="XS" press=".onUserMenu" visible="{= !!${ui>/me} }" class="sapUiTinyMarginBegin"/></uxap:navigationActions>
       </uxap:ObjectPageDynamicHeaderTitle>
     </uxap:headerTitle>
     
