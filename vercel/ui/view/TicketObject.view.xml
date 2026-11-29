@@ -29,7 +29,7 @@
     <uxap:sections>
     <uxap:ObjectPageSection id="section_Ticket" title="Ticket" titleUppercase="false">
       <uxap:subSections>
-        <uxap:ObjectPageSubSection id="sub_Ticket" title="Ticket" showTitle="false">
+        <uxap:ObjectPageSubSection id="sub_Ticket" title="Ticket">
           <uxap:blocks>
             <form:SimpleForm id="form_Ticket" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
               <form:content>
@@ -49,7 +49,7 @@
     </uxap:ObjectPageSection>
     <uxap:ObjectPageSection id="section_Handling" title="Handling" titleUppercase="false">
       <uxap:subSections>
-        <uxap:ObjectPageSubSection id="sub_Handling" title="Handling" showTitle="false">
+        <uxap:ObjectPageSubSection id="sub_Handling" title="Handling">
           <uxap:blocks>
             <form:SimpleForm id="form_Handling" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
               <form:content>

@@ -16,9 +16,17 @@ sap.ui.define([
     onAvatarPressed: function (oEvent) {
       if (!this._oUserMenu) {
         var oShell = this.getView().getModel("ui").getProperty("/shell");
+        // the ABAP name of the user (CreatedBy, Assigned To…), unique per user (D114)
+        var sAbapName = this.getView().getModel("ui").getProperty("/user") || "";
         var aItems = [];
         if (oShell.user.id !== oShell.user.name) {
-          aItems.push(new Text({ text: oShell.user.id }));
+          aItems.push(new Text(this.createId("userId"), { text: oShell.user.id }));
+        }
+        if (sAbapName && sAbapName !== String(oShell.user.id).toUpperCase() && sAbapName !== String(oShell.user.name).toUpperCase()) {
+          aItems.push(new Text(this.createId("userAbapName"), { text: "User name: " + sAbapName }));
+        }
+        if (oShell.user.roles && oShell.user.roles.length > 0) {
+          aItems.push(new Text(this.createId("userRoles"), { text: "Roles: " + oShell.user.roles.join(", ") }).addStyleClass("sapUiTinyMarginTop"));
         }
         if (!oShell.logout) {
           aItems.push(new Text({ text: "Development user (no login)" }));

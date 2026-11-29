@@ -21,13 +21,9 @@ import { appUrlVariable, tileVisible } from "@open-rap/model";
 import { AuthenticationError, Authenticator } from "../auth/auth.js";
 import { authFromEnvironment } from "../auth/environment.js";
 import { OidcSessions } from "../auth/session.js";
+import { initials } from "../auth/user.js";
 import { registerUi } from "../ui/plugin.js";
 import { forward, targetUrl } from "./proxy.js";
-function initials(name) {
-    const words = name.split(/[\s._@-]+/).filter((w) => w !== "");
-    const letters = words.length >= 2 ? `${words[0]?.[0] ?? ""}${words[words.length - 1]?.[0] ?? ""}` : name.slice(0, 2);
-    return letters.toUpperCase();
-}
 /** The tiles a user sees; the groups without such a tile are left out. */
 export function launchpadView(config, user, logout) {
     const name = user.name ?? user.id;

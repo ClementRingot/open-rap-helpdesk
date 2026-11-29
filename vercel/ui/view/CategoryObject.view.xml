@@ -18,7 +18,7 @@
     <uxap:sections>
     <uxap:ObjectPageSection id="section_General" title="General Information" titleUppercase="false">
       <uxap:subSections>
-        <uxap:ObjectPageSubSection id="sub_General" title="General Information" showTitle="false">
+        <uxap:ObjectPageSubSection id="sub_General" title="General Information">
           <uxap:blocks>
             <form:SimpleForm id="form_General" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
               <form:content>

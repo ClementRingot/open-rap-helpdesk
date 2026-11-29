@@ -18,6 +18,8 @@ export interface User {
 }
 /** The preliminary ABAP name of an identifier, before the service gives it its unique name (D114). */
 export declare function abapUserName(id: string): string;
+/** The initials of a user for an avatar: first and last words of the name, or its first two letters. */
+export declare function initials(name: string): string;
 /**
  * The user of the development mode (AUTH_MODE=none). Without given roles (`*`) it has every
  * authorization, as a developer has SAP_ALL in a development system.

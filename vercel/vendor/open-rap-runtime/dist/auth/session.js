@@ -9,6 +9,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { AuthenticationError } from "./auth.js";
+import { initials } from "./user.js";
 export const SESSION_COOKIE = "rapt_session";
 const STATE_COOKIE = "rapt_oidc";
 /** The ID token of the login, kept for the logout (`id_token_hint`: no confirmation page at the provider). */
@@ -152,7 +153,12 @@ export class OidcSessions {
             catch (error) {
                 return reply.status(error instanceof AuthenticationError ? error.status : 401).send({ authenticated: true, error: error.message });
             }
-            return user === undefined ? reply.status(401).send({ authenticated: false }) : { authenticated: true, id: user.id, name: user.name, roles: user.roles };
+            if (user === undefined) {
+                return reply.status(401).send({ authenticated: false });
+            }
+            // the user menu of the application (D115): name, initials of the avatar, roles, logout
+            const name = user.name ?? user.id;
+            return reply.header("Cache-Control", "no-store").send({ authenticated: true, id: user.id, name: user.name, initials: initials(name), roles: user.roles, logout: "/auth/logout" });
         });
     }
     async login(request, reply) {

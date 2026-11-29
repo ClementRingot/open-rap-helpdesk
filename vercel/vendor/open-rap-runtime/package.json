@@ -1,6 +1,6 @@
 {
   "name": "@open-rap/runtime",
-  "version": "0.2.1-rapt.6e16e96b",
+  "version": "0.2.1-rapt.cbc38c91",
   "license": "MIT",
   "type": "module",
   "dependencies": {

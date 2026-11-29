@@ -18,7 +18,7 @@
     <uxap:sections>
     <uxap:ObjectPageSection id="section_Comment" title="Comment" titleUppercase="false">
       <uxap:subSections>
-        <uxap:ObjectPageSubSection id="sub_Comment" title="Comment" showTitle="false">
+        <uxap:ObjectPageSubSection id="sub_Comment" title="Comment">
           <uxap:blocks>
             <form:SimpleForm id="form_Comment" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
               <form:content>

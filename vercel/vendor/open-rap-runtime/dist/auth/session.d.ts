@@ -8,7 +8,7 @@
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { type Authenticator, type OidcAuthOptions } from "./auth.js";
-import type { User } from "./user.js";
+import { type User } from "./user.js";
 export declare const SESSION_COOKIE = "rapt_session";
 /**
  * The value of a session cookie for a user, signed with the secret of the sessions: what the

@@ -28,14 +28,24 @@ sap.ui.define([
         .catch(function () { /* the permissions stay unknown: every button is shown */ oUi.setProperty("/user", ""); that._fireUser(); });
       // behind a launchpad (D37): its shell bar above the pages; standalone, the request fails
       var sTitle = this.getManifestEntry("/sap.app/title");
-      fetch("/launchpad/config", { credentials: "same-origin", headers: { accept: "application/json" } })
-        .then(function (oResponse) { return oResponse.ok ? oResponse.json() : undefined; })
-        .then(function (oLaunchpad) {
-          if (oLaunchpad && oLaunchpad.user) {
-            oUi.setProperty("/shell", { title: sTitle, launchpad: oLaunchpad.title, home: oLaunchpad.home || "/", logo: oLaunchpad.logo || "", user: oLaunchpad.user, logout: oLaunchpad.logout || "" });
+      var fnJson = function (sUrl) {
+        return fetch(sUrl, { credentials: "same-origin", headers: { accept: "application/json" } })
+          .then(function (oResponse) { return oResponse.ok ? oResponse.json() : undefined; })
+          .catch(function () { return undefined; });
+      };
+      fnJson("/launchpad/config").then(function (oLaunchpad) {
+        if (oLaunchpad && oLaunchpad.user) {
+          oUi.setProperty("/shell", { title: sTitle, launchpad: oLaunchpad.title, home: oLaunchpad.home || "/", logo: oLaunchpad.logo || "", user: oLaunchpad.user, logout: oLaunchpad.logout || "" });
+          return;
+        }
+        // standalone with browser sessions (D115): a shell bar with the user menu and the logout
+        return fnJson("/auth/me").then(function (oMe) {
+          if (oMe && oMe.authenticated && oMe.id) {
+            var oUser = { id: oMe.id, name: oMe.name || oMe.id, initials: oMe.initials || "", roles: oMe.roles || [] };
+            oUi.setProperty("/shell", { title: sTitle, launchpad: "", home: "", logo: "", user: oUser, logout: oMe.logout || "" });
           }
-        })
-        .catch(function () { /* not behind a launchpad */ });
+        });
+      });
       this.getRouter().initialize();
     },
 

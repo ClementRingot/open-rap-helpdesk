@@ -16,7 +16,7 @@
 import { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { type LaunchpadModel, type LaunchpadTile } from "@open-rap/model";
 import { type AuthOptions } from "../auth/auth.js";
-import type { User } from "../auth/user.js";
+import { type User } from "../auth/user.js";
 import { type UiOptions } from "../ui/plugin.js";
 export interface LaunchpadOptions {
     config: LaunchpadModel;
