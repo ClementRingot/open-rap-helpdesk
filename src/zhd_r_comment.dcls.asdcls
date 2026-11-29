@@ -1,0 +1,7 @@
+@EndUserText.label: 'Comments: as their ticket'
+@MappingRole: true
+define role ZHD_R_COMMENT {
+  grant select on ZHD_R_Comment
+    where _Ticket.CreatedBy ?= aspect user
+       or ( _Ticket.Team ) = aspect pfcg_auth( ZAO_HDTKT, ZHD_TEAM, ACTVT = '03' );
+}

@@ -1,0 +1,9 @@
+@EndUserText.label: 'Helpdesk service'
+define service ZHD_UI_TICKET {
+  expose ZHD_C_Ticket      as Ticket;
+  expose ZHD_C_Comment     as Comment;
+  expose ZHD_C_TicketStats as TicketStats;
+  expose ZHD_I_Category    as Category;
+  expose ZHD_I_Priority    as Priority;
+  expose ZHD_I_Status      as Status;
+}

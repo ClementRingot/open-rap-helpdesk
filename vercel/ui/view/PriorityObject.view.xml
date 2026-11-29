@@ -1,0 +1,48 @@
+<mvc:View controllerName="rapt.app.controller.Object" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
+  <uxap:ObjectPageLayout id="page" showFooter="{ui>/editMode}" upperCaseAnchorBar="false" busy="{ui>/busy}" busyIndicatorDelay="0">
+    <uxap:customData><core:CustomData key="set" value="Priority"/></uxap:customData>
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle id="headerTitle">
+        <uxap:breadcrumbs><Breadcrumbs id="breadcrumbs" currentLocationText="Priority"><Link id="crumbList" text="Tickets" press=".onNavList"/></Breadcrumbs></uxap:breadcrumbs>
+        <uxap:heading><Title text="Priority" wrapping="true"/></uxap:heading>
+        <uxap:snappedTitleOnMobile><Title text="Priority"/></uxap:snappedTitleOnMobile>
+        <uxap:expandedContent><VBox><Text text="Priority"/></VBox></uxap:expandedContent>
+        <uxap:actions>
+          
+          
+          
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+    
+    <uxap:sections>
+    <uxap:ObjectPageSection id="section_General" title="General Information" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_General" title="General Information" showTitle="false">
+          <uxap:blocks>
+            <form:SimpleForm id="form_General" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
+              <form:content>
+                <Label text="Priority"/>
+                <Text id="text_field_General_Priority" visible="{= !${ui&gt;/editMode} }" text="{= ${PriorityName} ? ${PriorityName} + ' (' + ${Priority} + ')' : ${Priority} }"/><Input id="field_General_Priority" editable="{= ${ui&gt;/editMode} &amp;&amp; ${ui&gt;/createMode} }" visible="{ui>/editMode}" value="{Priority}"/>
+                <Label text="Priority"/>
+                <Text id="text_field_General_PriorityName" visible="{= !${ui&gt;/editMode} }" text="{PriorityName}"/><Input id="field_General_PriorityName" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" value="{PriorityName}"/>
+                <Label text="Criticality"/>
+                <ObjectNumber id="text_field_General_Criticality" visible="{= !${ui&gt;/editMode} }" number="{Criticality}" emphasized="false"/><Input id="field_General_Criticality" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" value="{Criticality}"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    </uxap:sections>
+    <uxap:footer>
+      <OverflowToolbar>
+        <Button id="messages" icon="sap-icon://message-popup" type="Negative" text="{= ${message>/}.length }" visible="{= ${message>/}.length > 0 }" press=".onMessages"/>
+        <ToolbarSpacer/>
+        <DraftIndicator id="draftStatus" visible="{ui>/draft}" minDisplayTime="500"/>
+        <Button id="save" text="{= ${ui>/createMode} ? 'Create' : 'Save' }" type="Emphasized" press=".onSave"/>
+        <Button id="cancel" text="{= ${ui>/draft} ? 'Discard Draft' : 'Cancel' }" press=".onCancel"/>
+      </OverflowToolbar>
+    </uxap:footer>
+  </uxap:ObjectPageLayout>
+</mvc:View>

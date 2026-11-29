@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "{model,odata,db,abap,ui,mcp,node_modules}/**"
+    },
+    "api/reset.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "{model,db}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/reset", "destination": "/api/reset" },
+    { "source": "/(.*)", "destination": "/api" }
+  ],
+  "crons": [
+    { "path": "/api/reset", "schedule": "0 3 * * *" }
+  ]
+}

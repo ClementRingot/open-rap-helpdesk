@@ -1,0 +1,28 @@
+{
+  "server": {
+    "name": "helpdesk",
+    "instructions": "Helpdesk of the company: tickets (incidents and requests) with their comments. You act as the signed-in user, with their authorizations: a requester sees and changes their own tickets, an agent handles the tickets of their team, a manager sees everything. Read with the _list and _get tools before changing data. Ticket statuses: N new, P in progress, R resolved, C closed. Priorities: 1 very high, 2 high, 3 medium, 4 low. Use Category_list to choose the category of a new ticket. The business object checks every change and returns its messages: report them to the user."
+  },
+  "tools": {
+    "Ticket_list": "Lists the tickets the user may see. Filter with OData, for example Status eq 'N', Priority le '2', AssignedTo eq 'BOB', contains(Title,'VPN'). Properties: TicketID, Title, Description, Category, CategoryName, Priority, PriorityName, Status, StatusName, Team, AssignedTo, Resolution, CreatedBy, CreatedAt, LastChangedAt.",
+    "Ticket_get": "Reads one ticket by its number (TicketID, 8 digits, e.g. '00001001').",
+    "Ticket_create": "Opens a new ticket for the user: Title, Description, Category (see Category_list) and Priority ('1' to '4', default '3'). The ticket number is given on save and returned.",
+    "Ticket_update": "Changes the title, description, category or priority of a new or in-progress ticket (requester of the ticket, or agent of its team).",
+    "Ticket_delete": "Deletes a ticket and its comments (managers only). Ask the user to confirm first.",
+    "Ticket_create_Comment": "Adds a comment (CommentText) to a ticket that is not closed.",
+    "Ticket_takeOver": "Takes over a new ticket, or one another agent works on: the user becomes its agent and the ticket is in progress (agents of the team of the ticket).",
+    "Ticket_resolve": "Resolves a ticket in progress with the text of its Resolution (agents of the team of the ticket).",
+    "Ticket_reopen": "Reopens a resolved ticket: it is in progress again (requester or agent).",
+    "Ticket_close": "Closes a resolved ticket (requester or agent).",
+    "Comment_list": "Lists the comments of the tickets the user may see; filter by ticket with TicketID eq '00001001'.",
+    "Comment_get": "Reads one comment by its key (TicketID, CommentNo).",
+    "TicketStats_list": "Counts the tickets by status and priority (all teams): TicketCount per Status / Priority.",
+    "TicketStats_get": false,
+    "Category_list": "Lists the categories of tickets and the team that handles each one.",
+    "Category_get": false,
+    "Priority_list": "Lists the priorities (1 very high to 4 low).",
+    "Priority_get": false,
+    "Status_list": "Lists the statuses of the tickets.",
+    "Status_get": false
+  }
+}

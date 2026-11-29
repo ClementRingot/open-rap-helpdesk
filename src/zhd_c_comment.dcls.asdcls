@@ -1,0 +1,6 @@
+@EndUserText.label: 'Comments (projection): as the comments'
+@MappingRole: true
+define role ZHD_C_COMMENT {
+  grant select on ZHD_C_Comment
+    where inheriting conditions from entity ZHD_R_Comment;
+}

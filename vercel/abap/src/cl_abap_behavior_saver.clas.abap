@@ -1,0 +1,6 @@
+CLASS cl_abap_behavior_saver DEFINITION PUBLIC ABSTRACT INHERITING FROM cl_abap_behv.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS cl_abap_behavior_saver IMPLEMENTATION.
+ENDCLASS.

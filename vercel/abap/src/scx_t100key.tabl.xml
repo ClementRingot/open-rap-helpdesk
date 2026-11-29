@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TABL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD02V>
+    <TABNAME>SCX_T100KEY</TABNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <TABCLASS>INTTAB</TABCLASS>
+    <DDTEXT>Key of a T100 message of an exception</DDTEXT>
+    <CONTFLAG>A</CONTFLAG>
+   </DD02V>
+   <DD03P_TABLE>
+    <DD03P>
+     <FIELDNAME>MSGID</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000020</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>MSGNO</FIELDNAME>
+     <DATATYPE>NUMC</DATATYPE>
+     <LENG>000003</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ATTR1</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ATTR2</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ATTR3</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>ATTR4</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000030</LENG>
+    </DD03P>
+   </DD03P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>

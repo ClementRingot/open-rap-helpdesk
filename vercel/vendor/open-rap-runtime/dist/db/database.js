@@ -1,0 +1,131 @@
+/**
+ * Database access: Kysely over node-postgres, or over PGlite (tests, local development).
+ * Dates, time stamps, numerics and INT8 are read as strings so that no precision is lost
+ * (decision D16); the session time zone is UTC.
+ */
+import { Kysely, PostgresDialect, sql } from "kysely";
+import pg from "pg";
+const DATE = 1082;
+const TIME = 1083;
+const TIMESTAMP = 1114;
+const TIMESTAMPTZ = 1184;
+const NUMERIC = 1700;
+const INT8 = 20;
+const asString = (value) => value;
+/** PGlite parsers keeping the PostgreSQL text form (pass as `parsers` to `new PGlite`). */
+export const PGLITE_PARSERS = {
+    [DATE]: asString,
+    [TIME]: asString,
+    [TIMESTAMP]: asString,
+    [TIMESTAMPTZ]: asString,
+    [NUMERIC]: asString,
+    [INT8]: asString,
+};
+export function createPostgresDatabase(connectionString, options = {}) {
+    const pool = new pg.Pool({
+        connectionString,
+        // the certificate of the database server (DATABASE_CA, a bound service on Cloud Foundry, D50)
+        ...(options.ca === undefined || options.ca === "" ? {} : { ssl: { ca: options.ca, rejectUnauthorized: true } }),
+        max: options.max ?? 10,
+        options: "-c TimeZone=UTC",
+        types: {
+            getTypeParser: ((oid, format) => {
+                if (oid === DATE || oid === TIME || oid === TIMESTAMP || oid === TIMESTAMPTZ || oid === NUMERIC || oid === INT8) {
+                    return asString;
+                }
+                return format === undefined ? pg.types.getTypeParser(oid) : pg.types.getTypeParser(oid, format);
+            }),
+        },
+    });
+    return new Kysely({ dialect: new PostgresDialect({ pool }) });
+}
+export function createDatabase(dialect) {
+    return new Kysely({ dialect });
+}
+let savepoints = 0;
+/**
+ * Runs `fn` in a savepoint of the transaction `db`: when it fails (a lock that is not available,
+ * a SELECT of the ABAP code), PostgreSQL would otherwise refuse every further statement of the
+ * transaction. Rolled back to the savepoint, the transaction goes on.
+ */
+export async function withSavepoint(db, fn) {
+    const name = `rapt_${++savepoints}`;
+    await sql.raw(`SAVEPOINT ${name}`).execute(db);
+    let result;
+    try {
+        result = await fn();
+    }
+    catch (error) {
+        await sql.raw(`ROLLBACK TO SAVEPOINT ${name}`).execute(db);
+        throw error;
+    }
+    await sql.raw(`RELEASE SAVEPOINT ${name}`).execute(db);
+    return result;
+}
+/**
+ * The statements of an SQL script: split at the semicolons outside literals, quoted identifiers,
+ * dollar-quoted bodies (PL/pgSQL functions) and comments.
+ */
+export function splitStatements(script) {
+    const statements = [];
+    let start = 0;
+    let i = 0;
+    const push = (end) => {
+        const text = script.slice(start, end).trim();
+        if (text.replace(/--[^\n]*/g, "").trim() !== "") {
+            statements.push(text);
+        }
+    };
+    while (i < script.length) {
+        const c = script[i];
+        if (c === "'" || c === '"') {
+            // a literal or a quoted identifier: a doubled quote stays inside
+            i++;
+            while (i < script.length && !(script[i] === c && script[i + 1] !== c)) {
+                i += script[i] === c ? 2 : 1;
+            }
+            i++;
+        }
+        else if (c === "-" && script[i + 1] === "-") {
+            const end = script.indexOf("\n", i);
+            i = end < 0 ? script.length : end + 1;
+        }
+        else if (c === "/" && script[i + 1] === "*") {
+            const end = script.indexOf("*/", i + 2);
+            i = end < 0 ? script.length : end + 2;
+        }
+        else if (c === "$") {
+            const tag = /^\$[A-Za-z_]*\$/.exec(script.slice(i))?.[0];
+            if (tag === undefined) {
+                i++;
+            }
+            else {
+                const end = script.indexOf(tag, i + tag.length);
+                i = end < 0 ? script.length : end + tag.length;
+            }
+        }
+        else if (c === ";") {
+            push(i);
+            i++;
+            start = i;
+        }
+        else {
+            i++;
+        }
+    }
+    push(script.length);
+    return statements;
+}
+/**
+ * Applies the generated schema (idempotent) in one transaction, one statement at a time: the
+ * extended protocol of PGlite (and of prepared statements) takes one command per query.
+ */
+export async function applySchema(db, schema) {
+    await db.transaction().execute(async (trx) => {
+        await sql.raw("SET LOCAL TIME ZONE 'UTC'").execute(trx);
+        for (const statement of splitStatements(schema)) {
+            await sql.raw(statement).execute(trx);
+        }
+    });
+}
+//# sourceMappingURL=database.js.map

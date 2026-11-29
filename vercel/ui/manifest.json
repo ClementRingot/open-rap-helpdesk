@@ -1,0 +1,157 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "rapt.app",
+    "type": "application",
+    "title": "Tickets",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zhd_ui_ticket_o4/srvd/sap/zhd_ui_ticket/0001/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "layout": {
+        "uri": "model/layout.json",
+        "type": "JSON"
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "rapt.app.view.App",
+      "type": "XML",
+      "id": "appView"
+    },
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.uxap": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "operationMode": "Server"
+        }
+      },
+      "layout": {
+        "dataSource": "layout",
+        "type": "sap.ui.model.json.JSONModel"
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "rapt.app.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "pattern": "",
+          "name": "TicketList",
+          "target": "TicketList"
+        },
+        {
+          "pattern": "Ticket/new",
+          "name": "TicketNew",
+          "target": "TicketObject"
+        },
+        {
+          "pattern": "Ticket({key})",
+          "name": "TicketObject",
+          "target": "TicketObject"
+        },
+        {
+          "pattern": "Comment({key})",
+          "name": "CommentObject",
+          "target": "CommentObject"
+        },
+        {
+          "pattern": "TicketStats({key})",
+          "name": "TicketStatsObject",
+          "target": "TicketStatsObject"
+        },
+        {
+          "pattern": "Category({key})",
+          "name": "CategoryObject",
+          "target": "CategoryObject"
+        },
+        {
+          "pattern": "Priority({key})",
+          "name": "PriorityObject",
+          "target": "PriorityObject"
+        },
+        {
+          "pattern": "Status({key})",
+          "name": "StatusObject",
+          "target": "StatusObject"
+        }
+      ],
+      "targets": {
+        "TicketList": {
+          "name": "TicketList",
+          "id": "TicketList",
+          "level": 1
+        },
+        "TicketObject": {
+          "name": "TicketObject",
+          "id": "TicketObject",
+          "level": 2
+        },
+        "CommentObject": {
+          "name": "CommentObject",
+          "id": "CommentObject",
+          "level": 3
+        },
+        "TicketStatsObject": {
+          "name": "TicketStatsObject",
+          "id": "TicketStatsObject",
+          "level": 3
+        },
+        "CategoryObject": {
+          "name": "CategoryObject",
+          "id": "CategoryObject",
+          "level": 3
+        },
+        "PriorityObject": {
+          "name": "PriorityObject",
+          "id": "PriorityObject",
+          "level": 3
+        },
+        "StatusObject": {
+          "name": "StatusObject",
+          "id": "StatusObject",
+          "level": 3
+        }
+      }
+    }
+  }
+}

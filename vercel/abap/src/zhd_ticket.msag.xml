@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZHD_TICKET</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>Messages of the helpdesk tickets</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZHD_TICKET</ARBGB>
+     <MSGNR>001</MSGNR>
+     <TEXT>Category &amp;1 does not exist</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZHD_TICKET</ARBGB>
+     <MSGNR>002</MSGNR>
+     <TEXT>Priority &amp;1 does not exist (1 to 4)</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZHD_TICKET</ARBGB>
+     <MSGNR>003</MSGNR>
+     <TEXT>Ticket &amp;1 taken over by &amp;2</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZHD_TICKET</ARBGB>
+     <MSGNR>004</MSGNR>
+     <TEXT>Describe the resolution of the ticket</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZHD_TICKET</ARBGB>
+     <MSGNR>005</MSGNR>
+     <TEXT>Ticket &amp;1 resolved</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>

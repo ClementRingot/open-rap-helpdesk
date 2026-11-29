@@ -1,0 +1,22 @@
+{
+  "roles": {
+    "ticket_requester": {
+      "description": "Opens tickets and follows their own tickets",
+      "authorizations": [
+        { "object": "ZAO_HDTKT", "fields": { "ACTVT": ["01"], "ZHD_TEAM": ["*"] } }
+      ]
+    },
+    "ticket_agent": {
+      "description": "Handles the tickets of their team (claim team of the token)",
+      "authorizations": [
+        { "object": "ZAO_HDTKT", "fields": { "ACTVT": ["01", "02", "03"], "ZHD_TEAM": ["{claim:team}"] } }
+      ]
+    },
+    "ticket_manager": {
+      "description": "Sees, handles and deletes the tickets of every team",
+      "authorizations": [
+        { "object": "ZAO_HDTKT", "fields": { "ACTVT": ["01", "02", "03", "06"], "ZHD_TEAM": ["*"] } }
+      ]
+    }
+  }
+}

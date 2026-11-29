@@ -1,0 +1,20 @@
+abap.DDIC["ZHD_TICKET"] = {
+  "objectType": "TABL",
+  "type": (() => { let _t; return () => (_t ??= new abap.types.Structure({
+"ticket_id": new abap.types.Numc({length: 8}),
+"title": new abap.types.Character(80, {}),
+"description": new abap.types.Character(1000, {}),
+"category": new abap.types.Character(10, {}),
+"priority": new abap.types.Character(1, {}),
+"status": new abap.types.Character(1, {}),
+"team": new abap.types.Character(10, {}),
+"assigned_to": new abap.types.Character(12, {}),
+"resolution": new abap.types.Character(255, {}),
+"created_by": new abap.types.Character(12, {}),
+"created_at": new abap.types.Packed({length: 11, decimals: 7}),
+"last_changed_by": new abap.types.Character(12, {}),
+"last_changed_at": new abap.types.Packed({length: 11, decimals: 7}),
+"local_last_changed_at": new abap.types.Packed({length: 11, decimals: 7})}, "ZHD_TICKET", "ZHD_TICKET", {}, {})); })(),
+  "keyFields": ["TICKET_ID"],
+  "description": "Helpdesk tickets",
+};

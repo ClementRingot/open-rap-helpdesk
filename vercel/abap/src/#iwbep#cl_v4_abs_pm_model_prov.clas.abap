@@ -1,0 +1,6 @@
+CLASS /iwbep/cl_v4_abs_pm_model_prov DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS /iwbep/cl_v4_abs_pm_model_prov IMPLEMENTATION.
+ENDCLASS.

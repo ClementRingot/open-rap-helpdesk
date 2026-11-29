@@ -1,0 +1,48 @@
+<mvc:View controllerName="rapt.app.controller.Object" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
+  <uxap:ObjectPageLayout id="page" showFooter="{ui>/editMode}" upperCaseAnchorBar="false" busy="{ui>/busy}" busyIndicatorDelay="0">
+    <uxap:customData><core:CustomData key="set" value="Comment"/></uxap:customData>
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle id="headerTitle">
+        <uxap:breadcrumbs><Breadcrumbs id="breadcrumbs" currentLocationText="Comment"><Link id="crumbList" text="Tickets" press=".onNavList"/><Link id="crumbParent" text="Ticket" press=".onNavBack"/></Breadcrumbs></uxap:breadcrumbs>
+        <uxap:heading><Title text="{CreatedBy}" wrapping="true"/></uxap:heading>
+        <uxap:snappedTitleOnMobile><Title text="Comment"/></uxap:snappedTitleOnMobile>
+        <uxap:expandedContent><VBox><Text text="{CommentText}"/></VBox></uxap:expandedContent>
+        <uxap:actions>
+          
+          
+          
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+    
+    <uxap:sections>
+    <uxap:ObjectPageSection id="section_Comment" title="Comment" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_Comment" title="Comment" showTitle="false">
+          <uxap:blocks>
+            <form:SimpleForm id="form_Comment" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
+              <form:content>
+                <Label text="Comment" required="{ui>/editMode}"/>
+                <Text id="text_field_Comment_CommentText" visible="{= !${ui&gt;/editMode} }" text="{CommentText}" renderWhitespace="true"/><TextArea id="field_Comment_CommentText" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" required="{ui>/editMode}" value="{CommentText}" rows="4" width="100%" growing="true"/>
+                <Label text="Written By"/>
+                <Text id="text_field_Comment_CreatedBy" text="{CreatedBy}"/>
+                <Label text="Written At"/>
+                <Text id="text_field_Comment_CreatedAt" text="{CreatedAt}"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    </uxap:sections>
+    <uxap:footer>
+      <OverflowToolbar>
+        <Button id="messages" icon="sap-icon://message-popup" type="Negative" text="{= ${message>/}.length }" visible="{= ${message>/}.length > 0 }" press=".onMessages"/>
+        <ToolbarSpacer/>
+        <DraftIndicator id="draftStatus" visible="{ui>/draft}" minDisplayTime="500"/>
+        <Button id="save" text="{= ${ui>/createMode} ? 'Create' : 'Save' }" type="Emphasized" press=".onSave"/>
+        <Button id="cancel" text="{= ${ui>/draft} ? 'Discard Draft' : 'Cancel' }" press=".onCancel"/>
+      </OverflowToolbar>
+    </uxap:footer>
+  </uxap:ObjectPageLayout>
+</mvc:View>

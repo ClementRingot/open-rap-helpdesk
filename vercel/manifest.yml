@@ -1,0 +1,22 @@
+# Cloud Foundry (SAP BTP, Cloud Foundry runtime): cf push
+# The runtime reads its route (PUBLIC_URL) and the bound PostgreSQL service (DATABASE_URL) by itself.
+# Secrets never go in this file: cf set-env zhd_ui_ticket_o4 SESSION_SECRET <random>, OIDC_CLIENT_SECRET <secret>.
+applications:
+  - name: zhd_ui_ticket_o4
+    memory: 512M
+    disk_quota: 1G
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    command: npm start
+    health-check-type: http
+    health-check-http-endpoint: /health
+    env:
+      NODE_ENV: production
+      # an OpenID Connect identity provider: SAP Cloud Identity Services, Keycloak, Microsoft Entra ID…
+      AUTH_MODE: oidc
+      OIDC_ISSUER: https://<tenant>.accounts.ondemand.com
+      OIDC_CLIENT_ID: <client id>
+    services:
+      # cf create-service postgresql-db <plan> zhd_ui_ticket_o4-db
+      - zhd_ui_ticket_o4-db

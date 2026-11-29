@@ -1,0 +1,16 @@
+.raptShell > section { height: auto !important; }
+.raptFilterBar { column-gap: 1rem; row-gap: 0.5rem; }
+.raptFilterBar .raptFilterItem { margin: 0; }
+.raptFilterBar .raptFilterButtons { margin-left: auto; align-items: flex-end; }
+.raptChartArea { padding: 0 0 1rem 0; }
+.raptChart { width: 100%; box-sizing: border-box; padding: 0.5rem 0; }
+.raptChart svg { display: block; }
+.raptChartLabel { font-family: var(--sapFontFamily); font-size: 11px; fill: var(--sapContent_LabelColor, #556b82); }
+.raptChartGrid { stroke: var(--sapList_BorderColor, #e5e5e5); stroke-width: 1; }
+.raptChartItem { cursor: pointer; opacity: 0.9; }
+.raptChartItem:hover { opacity: 1; }
+.raptChartSelected { stroke: var(--sapContent_FocusColor, #0070f2); stroke-width: 3; opacity: 1; }
+.raptChartHole { fill: var(--sapTile_Background, #fff); }
+.raptChartEmpty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--sapContent_LabelColor); }
+.raptCards { gap: 1rem; padding-top: 1rem; }
+.raptCards .raptCard { max-width: 100%; }

@@ -1,0 +1,121 @@
+<mvc:View controllerName="rapt.app.controller.Object" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
+  <uxap:ObjectPageLayout id="page" showFooter="{ui>/editMode}" upperCaseAnchorBar="false" busy="{ui>/busy}" busyIndicatorDelay="0">
+    <uxap:customData><core:CustomData key="set" value="Ticket"/></uxap:customData>
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle id="headerTitle">
+        <uxap:breadcrumbs><Breadcrumbs id="breadcrumbs" currentLocationText="Ticket"><Link id="crumbList" text="Tickets" press=".onNavList"/></Breadcrumbs></uxap:breadcrumbs>
+        <uxap:heading><Title text="{Title}" wrapping="true"/></uxap:heading>
+        <uxap:snappedTitleOnMobile><Title text="Ticket"/></uxap:snappedTitleOnMobile>
+        <uxap:expandedContent><VBox><Text text="{TicketID}"/></VBox></uxap:expandedContent>
+        <uxap:actions>
+          <Button id="edit" text="Edit" type="Emphasized" press=".onEdit" visible="{= !${ui>/editMode} }" enabled="{= %{__EntityControl/Updatable} !== false }"/>
+          <Button id="deleteObject" text="Delete" type="Transparent" press=".onDelete" visible="{= !${ui>/editMode} }" enabled="{= %{__EntityControl/Deletable} !== false }"/>
+          <Button id="objectAction_takeOver" text="Take Over" press=".onAction" enabled="{= %{__OperationControl/takeOver} !== false &amp;&amp; !${ui&gt;/editMode} }">
+            <customData><core:CustomData key="action" value="takeOver"/><core:CustomData key="scope" value="object"/><core:CustomData key="owner" value="object"/></customData>
+          </Button>
+          <Button id="objectAction_resolve" text="Resolve" press=".onAction" enabled="{= %{__OperationControl/resolve} !== false &amp;&amp; !${ui&gt;/editMode} }">
+            <customData><core:CustomData key="action" value="resolve"/><core:CustomData key="scope" value="object"/><core:CustomData key="owner" value="object"/></customData>
+          </Button>
+          <Button id="objectAction_reopen" text="Reopen" press=".onAction" enabled="{= %{__OperationControl/reopen} !== false &amp;&amp; !${ui&gt;/editMode} }">
+            <customData><core:CustomData key="action" value="reopen"/><core:CustomData key="scope" value="object"/><core:CustomData key="owner" value="object"/></customData>
+          </Button>
+          <Button id="objectAction_close" text="Close" press=".onAction" enabled="{= %{__OperationControl/close} !== false &amp;&amp; !${ui&gt;/editMode} }">
+            <customData><core:CustomData key="action" value="close"/><core:CustomData key="scope" value="object"/><core:CustomData key="owner" value="object"/></customData>
+          </Button>
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+    <uxap:headerContent><FlexBox wrap="Wrap" alignItems="Start"><VBox id="header_Status" class="sapUiLargeMarginEnd sapUiSmallMarginBottom"><Title text="Status" level="H5" class="sapUiTinyMarginBottom"/><ObjectStatus text="{= ${StatusName} ? ${StatusName} : ${Status} }" state="{= %{StatusCriticality} === 1 ? 'Error' : %{StatusCriticality} === 2 ? 'Warning' : %{StatusCriticality} === 3 ? 'Success' : 'None' }" class="sapMObjectStatusLarge"/></VBox><VBox id="header_Priority" class="sapUiLargeMarginEnd sapUiSmallMarginBottom"><Title text="Priority" level="H5" class="sapUiTinyMarginBottom"/><ObjectStatus text="{= ${PriorityName} ? ${PriorityName} : ${Priority} }" state="{= %{PriorityCriticality} === 1 ? 'Error' : %{PriorityCriticality} === 2 ? 'Warning' : %{PriorityCriticality} === 3 ? 'Success' : 'None' }" class="sapMObjectStatusLarge"/></VBox></FlexBox></uxap:headerContent>
+    <uxap:sections>
+    <uxap:ObjectPageSection id="section_Ticket" title="Ticket" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_Ticket" title="Ticket" showTitle="false">
+          <uxap:blocks>
+            <form:SimpleForm id="form_Ticket" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
+              <form:content>
+                <Label text="Title" required="{ui>/editMode}"/>
+                <Text id="text_field_Ticket_Title" visible="{= !${ui&gt;/editMode} }" text="{Title}"/><Input id="field_Ticket_Title" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" required="{ui>/editMode}" value="{Title}"/>
+                <Label text="Description"/>
+                <Text id="text_field_Ticket_Description" visible="{= !${ui&gt;/editMode} }" text="{Description}" renderWhitespace="true"/><TextArea id="field_Ticket_Description" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" value="{Description}" rows="4" width="100%" growing="true"/>
+                <Label text="Category" required="{ui>/editMode}"/>
+                <Text id="text_field_Ticket_Category" visible="{= !${ui&gt;/editMode} }" text="{= ${CategoryName} ? ${CategoryName} : ${Category} }"/><ComboBox id="field_Ticket_Category" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" required="{ui>/editMode}" width="100%" showSecondaryValues="true" selectedKey="{Category}" selectionChange=".onValueHelpChange" items="{ path: '/Category', templateShareable: false, length: 500, parameters: { $select: 'Category,CategoryName' } }"><items><core:ListItem key="{Category}" text="{Category}" additionalText="{CategoryName}"/></items><customData><core:CustomData key="property" value="Category"/></customData></ComboBox>
+                <Label text="Priority" required="{ui>/editMode}"/>
+                <ObjectStatus id="text_field_Ticket_Priority" visible="{= !${ui&gt;/editMode} }" text="{= ${PriorityName} ? ${PriorityName} : ${Priority} }" state="{= %{PriorityCriticality} === 1 ? 'Error' : %{PriorityCriticality} === 2 ? 'Warning' : %{PriorityCriticality} === 3 ? 'Success' : 'None' }"/><ComboBox id="field_Ticket_Priority" editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" required="{ui>/editMode}" width="100%" showSecondaryValues="true" selectedKey="{Priority}" selectionChange=".onValueHelpChange" items="{ path: '/Priority', templateShareable: false, length: 500, parameters: { $select: 'Priority,PriorityName' } }"><items><core:ListItem key="{Priority}" text="{Priority}" additionalText="{PriorityName}"/></items><customData><core:CustomData key="property" value="Priority"/></customData></ComboBox>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    <uxap:ObjectPageSection id="section_Handling" title="Handling" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_Handling" title="Handling" showTitle="false">
+          <uxap:blocks>
+            <form:SimpleForm id="form_Handling" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
+              <form:content>
+                <Label text="Team"/>
+                <Text id="text_field_Handling_Team" text="{Team}"/>
+                <Label text="Assigned To"/>
+                <Text id="text_field_Handling_AssignedTo" text="{AssignedTo}"/>
+                <Label text="Resolution"/>
+                <Text id="text_field_Handling_Resolution" text="{Resolution}" renderWhitespace="true"/>
+                <Label text="Created By"/>
+                <Text id="text_field_Handling_CreatedBy" text="{CreatedBy}"/>
+                <Label text="Created At"/>
+                <Text id="text_field_Handling_CreatedAt" text="{CreatedAt}"/>
+                <Label text="Changed At"/>
+                <Text id="text_field_Handling_LastChangedAt" text="{LastChangedAt}"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    <uxap:ObjectPageSection id="section_Comment" title="Comments" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_Comment" title="Comments" showTitle="false">
+          <uxap:blocks>
+            <Table id="table_Comment" growing="true" growingThreshold="20" mode="{= ${ui>/editMode} ? 'SingleSelectLeft' : 'None' }" selectionChange=".onChildSelectionChange"
+              items="{path: '_Comment', parameters: {$$updateGroupId: 'changes', $orderby: 'CommentNo'}}">
+              <customData><core:CustomData key="set" value="Comment"/></customData>
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Title text="Comments" level="H4"/>
+                  <ToolbarSpacer/>
+                  <Button id="table_Comment_create" text="Create" type="Transparent" press=".onCreateChild" visible="{ui>/editMode}"><customData><core:CustomData key="table" value="table_Comment"/></customData></Button>
+                  
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column id="CommentChildCol_CommentNo" demandPopin="true" minScreenWidth="Tablet"><Text text="Comment"/></Column>
+            <Column id="CommentChildCol_CommentText"><Text text="Comment"/></Column>
+            <Column id="CommentChildCol_CreatedBy"><Text text="Written By"/></Column>
+            <Column id="CommentChildCol_CreatedAt"><Text text="Written At"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="{= ${ui>/editMode} ? 'Inactive' : 'Navigation' }" press=".onChildPress">
+                  <cells>
+                    <VBox><Text text="{CommentNo}"/></VBox>
+                    <VBox><Text visible="{= !${ui&gt;/editMode} }" text="{CommentText}" renderWhitespace="true"/><TextArea editable="{= ${ui&gt;/editMode} }" visible="{ui>/editMode}" required="{ui>/editMode}" value="{CommentText}" rows="4" width="100%" growing="true"/></VBox>
+                    <VBox><Text text="{CreatedBy}"/></VBox>
+                    <VBox><Text text="{CreatedAt}"/></VBox>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    </uxap:sections>
+    <uxap:footer>
+      <OverflowToolbar>
+        <Button id="messages" icon="sap-icon://message-popup" type="Negative" text="{= ${message>/}.length }" visible="{= ${message>/}.length > 0 }" press=".onMessages"/>
+        <ToolbarSpacer/>
+        <DraftIndicator id="draftStatus" visible="{ui>/draft}" minDisplayTime="500"/>
+        <Button id="save" text="{= ${ui>/createMode} ? 'Create' : 'Save' }" type="Emphasized" press=".onSave"/>
+        <Button id="cancel" text="{= ${ui>/draft} ? 'Discard Draft' : 'Cancel' }" press=".onCancel"/>
+      </OverflowToolbar>
+    </uxap:footer>
+  </uxap:ObjectPageLayout>
+</mvc:View>

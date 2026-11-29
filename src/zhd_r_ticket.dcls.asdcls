@@ -1,0 +1,7 @@
+@EndUserText.label: 'Tickets: their requester and the agents of their team'
+@MappingRole: true
+define role ZHD_R_TICKET {
+  grant select on ZHD_R_Ticket
+    where CreatedBy ?= aspect user
+       or ( Team ) = aspect pfcg_auth( ZAO_HDTKT, ZHD_TEAM, ACTVT = '03' );
+}

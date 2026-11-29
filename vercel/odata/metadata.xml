@@ -1,0 +1,1031 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Namespace="Org.OData.Core.V1" Alias="Core"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Measures.V1.xml">
+    <edmx:Include Namespace="Org.OData.Measures.V1" Alias="Measures"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+    <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Communication.xml">
+    <edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="com.sap.gateway.srvd.zhd_ui_ticket.v0001" Alias="SAP__self" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="TicketType">
+        <Key>
+          <PropertyRef Name="TicketID"/>
+        </Key>
+        <Property Name="TicketID" Type="Edm.String" MaxLength="8" Nullable="false"/>
+        <Property Name="Title" Type="Edm.String" MaxLength="80" Nullable="false"/>
+        <Property Name="Description" Type="Edm.String" MaxLength="1000" Nullable="false"/>
+        <Property Name="Category" Type="Edm.String" MaxLength="10" Nullable="false"/>
+        <Property Name="CategoryName" Type="Edm.String" MaxLength="40" Nullable="false"/>
+        <Property Name="Priority" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="PriorityName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="PriorityCriticality" Type="Edm.Byte" Nullable="false"/>
+        <Property Name="Status" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="StatusName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="StatusCriticality" Type="Edm.Byte" Nullable="false"/>
+        <Property Name="Team" Type="Edm.String" MaxLength="10" Nullable="false"/>
+        <Property Name="AssignedTo" Type="Edm.String" MaxLength="12" Nullable="false"/>
+        <Property Name="Resolution" Type="Edm.String" MaxLength="255" Nullable="false"/>
+        <Property Name="CreatedBy" Type="Edm.String" MaxLength="12" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="LastChangedBy" Type="Edm.String" MaxLength="12" Nullable="false"/>
+        <Property Name="LastChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="LocalLastChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="__CreateByAssociationControl" Type="SAP__self.TicketCbAControl"/>
+        <Property Name="__EntityControl" Type="SAP__self.EntityControl"/>
+        <Property Name="__OperationControl" Type="SAP__self.TicketOperationControl"/>
+        <Property Name="SAP__Messages" Type="Collection(SAP__self.SAP__Message)" Nullable="false"/>
+        <NavigationProperty Name="_Comment" Type="Collection(SAP__self.CommentType)" Partner="_Ticket">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="CommentType">
+        <Key>
+          <PropertyRef Name="TicketID"/>
+          <PropertyRef Name="CommentNo"/>
+        </Key>
+        <Property Name="TicketID" Type="Edm.String" MaxLength="8" Nullable="false"/>
+        <Property Name="CommentNo" Type="Edm.String" MaxLength="4" Nullable="false"/>
+        <Property Name="CommentText" Type="Edm.String" MaxLength="1000" Nullable="false"/>
+        <Property Name="CreatedBy" Type="Edm.String" MaxLength="12" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="LocalLastChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="SAP__Messages" Type="Collection(SAP__self.SAP__Message)" Nullable="false"/>
+        <NavigationProperty Name="_Ticket" Type="SAP__self.TicketType" Nullable="false" Partner="_Comment">
+          <ReferentialConstraint Property="TicketID" ReferencedProperty="TicketID"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="TicketStatsType">
+        <Key>
+          <PropertyRef Name="Status"/>
+          <PropertyRef Name="Priority"/>
+        </Key>
+        <Property Name="Status" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="Priority" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="StatusName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="PriorityName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="TicketCount" Type="Edm.Int32" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="CategoryType">
+        <Key>
+          <PropertyRef Name="Category"/>
+        </Key>
+        <Property Name="Category" Type="Edm.String" MaxLength="10" Nullable="false"/>
+        <Property Name="CategoryName" Type="Edm.String" MaxLength="40" Nullable="false"/>
+        <Property Name="Team" Type="Edm.String" MaxLength="10" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="PriorityType">
+        <Key>
+          <PropertyRef Name="Priority"/>
+        </Key>
+        <Property Name="Priority" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="PriorityName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="Criticality" Type="Edm.Byte" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="StatusType">
+        <Key>
+          <PropertyRef Name="Status"/>
+        </Key>
+        <Property Name="Status" Type="Edm.String" MaxLength="1" Nullable="false"/>
+        <Property Name="StatusName" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="Criticality" Type="Edm.Byte" Nullable="false"/>
+      </EntityType>
+      <ComplexType Name="EntityControl">
+        <Property Name="Deletable" Type="Edm.Boolean" Nullable="false"/>
+        <Property Name="Updatable" Type="Edm.Boolean" Nullable="false"/>
+      </ComplexType>
+      <ComplexType Name="TicketCbAControl">
+        <Property Name="_Comment" Type="Edm.Boolean" Nullable="false"/>
+      </ComplexType>
+      <ComplexType Name="TicketOperationControl">
+        <Property Name="takeOver" Type="Edm.Boolean" Nullable="false"/>
+        <Property Name="resolve" Type="Edm.Boolean" Nullable="false"/>
+        <Property Name="reopen" Type="Edm.Boolean" Nullable="false"/>
+        <Property Name="close" Type="Edm.Boolean" Nullable="false"/>
+      </ComplexType>
+      <ComplexType Name="SAP__Message">
+        <Property Name="code" Type="Edm.String" Nullable="false"/>
+        <Property Name="message" Type="Edm.String" Nullable="false"/>
+        <Property Name="target" Type="Edm.String"/>
+        <Property Name="additionalTargets" Type="Collection(Edm.String)" Nullable="false"/>
+        <Property Name="transition" Type="Edm.Boolean" Nullable="false"/>
+        <Property Name="numericSeverity" Type="Edm.Byte" Nullable="false"/>
+        <Property Name="longtextUrl" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="takeOver" IsBound="true" EntitySetPath="_it">
+        <Parameter Name="_it" Type="SAP__self.TicketType" Nullable="false"/>
+        <ReturnType Type="SAP__self.TicketType" Nullable="false"/>
+      </Action>
+      <Action Name="resolve" IsBound="true" EntitySetPath="_it">
+        <Parameter Name="_it" Type="SAP__self.TicketType" Nullable="false"/>
+        <Parameter Name="Resolution" Type="Edm.String" MaxLength="255" Nullable="false"/>
+        <ReturnType Type="SAP__self.TicketType" Nullable="false"/>
+      </Action>
+      <Action Name="reopen" IsBound="true" EntitySetPath="_it">
+        <Parameter Name="_it" Type="SAP__self.TicketType" Nullable="false"/>
+        <ReturnType Type="SAP__self.TicketType" Nullable="false"/>
+      </Action>
+      <Action Name="close" IsBound="true" EntitySetPath="_it">
+        <Parameter Name="_it" Type="SAP__self.TicketType" Nullable="false"/>
+        <ReturnType Type="SAP__self.TicketType" Nullable="false"/>
+      </Action>
+      <EntityContainer Name="Container">
+        <EntitySet Name="Ticket" EntityType="SAP__self.TicketType">
+          <NavigationPropertyBinding Path="_Comment" Target="Comment"/>
+        </EntitySet>
+        <EntitySet Name="Comment" EntityType="SAP__self.CommentType">
+          <NavigationPropertyBinding Path="_Ticket" Target="Ticket"/>
+        </EntitySet>
+        <EntitySet Name="TicketStats" EntityType="SAP__self.TicketStatsType"/>
+        <EntitySet Name="Category" EntityType="SAP__self.CategoryType"/>
+        <EntitySet Name="Priority" EntityType="SAP__self.PriorityType"/>
+        <EntitySet Name="Status" EntityType="SAP__self.StatusType"/>
+      </EntityContainer>
+      <Annotations Target="SAP__self.TicketType/TicketID">
+        <Annotation Term="Common.Label" String="Ticket"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="Common.IsDigitSequence"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Title">
+        <Annotation Term="Common.Label" String="Title"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Description">
+        <Annotation Term="Common.Label" String="Description"/>
+        <Annotation Term="UI.MultiLineText"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Category">
+        <Annotation Term="Common.Label" String="Category"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+        <Annotation Term="Common.ValueList">
+          <Record Type="Common.ValueListType">
+            <PropertyValue Property="Label" String="Ticket category"/>
+            <PropertyValue Property="CollectionPath" String="Category"/>
+            <PropertyValue Property="SearchSupported" Bool="false"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Category"/>
+                  <PropertyValue Property="ValueListProperty" String="Category"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="CategoryName"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Team"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.ValueListForValidation" String=""/>
+        <Annotation Term="Common.ValueListWithFixedValues"/>
+        <Annotation Term="Common.Text" Path="CategoryName">
+          <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/CategoryName">
+        <Annotation Term="Common.Label" String="Category"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Priority">
+        <Annotation Term="Common.Label" String="Priority"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+        <Annotation Term="Common.ValueList">
+          <Record Type="Common.ValueListType">
+            <PropertyValue Property="Label" String="Ticket priority"/>
+            <PropertyValue Property="CollectionPath" String="Priority"/>
+            <PropertyValue Property="SearchSupported" Bool="false"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Priority"/>
+                  <PropertyValue Property="ValueListProperty" String="Priority"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="PriorityName"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Criticality"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.ValueListForValidation" String=""/>
+        <Annotation Term="Common.ValueListWithFixedValues"/>
+        <Annotation Term="Common.Text" Path="PriorityName">
+          <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/PriorityName">
+        <Annotation Term="Common.Label" String="Priority"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/PriorityCriticality">
+        <Annotation Term="Common.Label" String="Criticality"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Status">
+        <Annotation Term="Common.Label" String="Status"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="Common.ValueList">
+          <Record Type="Common.ValueListType">
+            <PropertyValue Property="Label" String="Ticket status"/>
+            <PropertyValue Property="CollectionPath" String="Status"/>
+            <PropertyValue Property="SearchSupported" Bool="false"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Status"/>
+                  <PropertyValue Property="ValueListProperty" String="Status"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="StatusName"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Criticality"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.ValueListWithFixedValues"/>
+        <Annotation Term="Common.Text" Path="StatusName">
+          <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/StatusName">
+        <Annotation Term="Common.Label" String="Status"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/StatusCriticality">
+        <Annotation Term="Common.Label" String="Criticality"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Team">
+        <Annotation Term="Common.Label" String="Team"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/AssignedTo">
+        <Annotation Term="Common.Label" String="Assigned To"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/Resolution">
+        <Annotation Term="Common.Label" String="Resolution"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.MultiLineText"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/CreatedBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/CreatedAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/LastChangedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/LastChangedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/LocalLastChangedAt">
+        <Annotation Term="Common.Label" String="Local Changed At"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType">
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Ticket"/>
+            <PropertyValue Property="TypeNamePlural" String="Tickets"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="Title"/>
+              </Record>
+            </PropertyValue>
+            <PropertyValue Property="Description">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="TicketID"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="TicketID"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Title"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Category"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Priority"/>
+              <PropertyValue Property="Criticality" Path="PriorityCriticality"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Status"/>
+              <PropertyValue Property="Criticality" Path="StatusCriticality"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Team"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="AssignedTo"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CreatedBy"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataFieldForAction">
+              <PropertyValue Property="Action" String="com.sap.gateway.srvd.zhd_ui_ticket.v0001.takeOver(com.sap.gateway.srvd.zhd_ui_ticket.v0001.TicketType)"/>
+              <PropertyValue Property="Label" String="Take Over"/>
+              <PropertyValue Property="InvocationGrouping" EnumMember="UI.OperationGroupingType/Isolated"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.Identification">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Title"/>
+            </Record>
+            <Record Type="UI.DataFieldForAction">
+              <PropertyValue Property="Action" String="com.sap.gateway.srvd.zhd_ui_ticket.v0001.takeOver(com.sap.gateway.srvd.zhd_ui_ticket.v0001.TicketType)"/>
+              <PropertyValue Property="Label" String="Take Over"/>
+              <PropertyValue Property="InvocationGrouping" EnumMember="UI.OperationGroupingType/Isolated"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Description"/>
+            </Record>
+            <Record Type="UI.DataFieldForAction">
+              <PropertyValue Property="Action" String="com.sap.gateway.srvd.zhd_ui_ticket.v0001.resolve(com.sap.gateway.srvd.zhd_ui_ticket.v0001.TicketType)"/>
+              <PropertyValue Property="Label" String="Resolve"/>
+              <PropertyValue Property="InvocationGrouping" EnumMember="UI.OperationGroupingType/Isolated"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Category"/>
+            </Record>
+            <Record Type="UI.DataFieldForAction">
+              <PropertyValue Property="Action" String="com.sap.gateway.srvd.zhd_ui_ticket.v0001.reopen(com.sap.gateway.srvd.zhd_ui_ticket.v0001.TicketType)"/>
+              <PropertyValue Property="Label" String="Reopen"/>
+              <PropertyValue Property="InvocationGrouping" EnumMember="UI.OperationGroupingType/Isolated"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Priority"/>
+              <PropertyValue Property="Criticality" Path="PriorityCriticality"/>
+            </Record>
+            <Record Type="UI.DataFieldForAction">
+              <PropertyValue Property="Action" String="com.sap.gateway.srvd.zhd_ui_ticket.v0001.close(com.sap.gateway.srvd.zhd_ui_ticket.v0001.TicketType)"/>
+              <PropertyValue Property="Label" String="Close"/>
+              <PropertyValue Property="InvocationGrouping" EnumMember="UI.OperationGroupingType/Isolated"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>TicketID</PropertyPath>
+            <PropertyPath>Category</PropertyPath>
+            <PropertyPath>Priority</PropertyPath>
+            <PropertyPath>Status</PropertyPath>
+            <PropertyPath>Team</PropertyPath>
+            <PropertyPath>AssignedTo</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="Handling">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="Team"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="AssignedTo"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="Resolution"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="CreatedBy"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="CreatedAt"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="LastChangedAt"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.Facets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Ticket"/>
+              <PropertyValue Property="Label" String="Ticket"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.Identification"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Handling"/>
+              <PropertyValue Property="Label" String="Handling"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#Handling"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Comment"/>
+              <PropertyValue Property="Label" String="Comments"/>
+              <PropertyValue Property="Target" AnnotationPath="_Comment/@UI.LineItem"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.HeaderFacets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Status"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.DataPoint#Status"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Priority"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.DataPoint#Priority"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.DataPoint" Qualifier="Priority">
+          <Record Type="UI.DataPointType">
+            <PropertyValue Property="Value" Path="Priority"/>
+            <PropertyValue Property="Title" String="Priority"/>
+            <PropertyValue Property="Criticality" Path="PriorityCriticality"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.DataPoint" Qualifier="Status">
+          <Record Type="UI.DataPointType">
+            <PropertyValue Property="Value" Path="Status"/>
+            <PropertyValue Property="Title" String="Status"/>
+            <PropertyValue Property="Criticality" Path="StatusCriticality"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.PresentationVariant">
+          <Record Type="UI.PresentationVariantType">
+            <PropertyValue Property="SortOrder">
+              <Collection>
+                <Record Type="Common.SortOrderType">
+                  <PropertyValue Property="Property" PropertyPath="TicketID"/>
+                  <PropertyValue Property="Descending" Bool="true"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.CreatedBy" Path="CreatedBy"/>
+        <Annotation Term="Common.CreatedAt" Path="CreatedAt"/>
+        <Annotation Term="Common.ChangedBy" Path="LastChangedBy"/>
+        <Annotation Term="Common.ChangedAt" Path="LastChangedAt"/>
+        <Annotation Term="Common.Label" String="Helpdesk ticket"/>
+        <Annotation Term="Common.Messages" Path="SAP__Messages"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/__CreateByAssociationControl">
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.HiddenFilter"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/__EntityControl">
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.HiddenFilter"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/__OperationControl">
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.HiddenFilter"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketType/_Comment">
+        <Annotation Term="Common.Composition"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/Ticket">
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="DeltaUpdateSupported" Bool="true"/>
+            <PropertyValue Property="Updatable" Path="__EntityControl/Updatable"/>
+            <PropertyValue Property="NonUpdatableNavigationProperties">
+              <Collection>
+                <PropertyPath>_Comment</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeepUpdateSupport">
+          <Record Type="Capabilities.DeepUpdateSupportType">
+            <PropertyValue Property="ContentIDSupported" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Path="__EntityControl/Deletable"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="true"/>
+            <PropertyValue Property="UnsupportedExpressions" EnumMember="Capabilities.SearchExpressions/AND Capabilities.SearchExpressions/NOT Capabilities.SearchExpressions/group"/>
+            <PropertyValue Property="SearchSyntax" String="https://url.sap/odata-search"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.FilterRestrictions">
+          <Record Type="Capabilities.FilterRestrictionsType">
+            <PropertyValue Property="Filterable" Bool="true"/>
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>__CreateByAssociationControl</PropertyPath>
+                <PropertyPath>__EntityControl</PropertyPath>
+                <PropertyPath>__OperationControl</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SortRestrictions">
+          <Record Type="Capabilities.SortRestrictionsType">
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>__CreateByAssociationControl</PropertyPath>
+                <PropertyPath>__EntityControl</PropertyPath>
+                <PropertyPath>__OperationControl</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions">
+          <Record Type="Capabilities.NavigationRestrictionsType">
+            <PropertyValue Property="RestrictedProperties">
+              <Collection>
+                <Record>
+                  <PropertyValue Property="NavigationProperty" NavigationPropertyPath="_Comment"/>
+                  <PropertyValue Property="InsertRestrictions">
+                    <Record Type="Capabilities.InsertRestrictionsType">
+                      <PropertyValue Property="Insertable" Path="__CreateByAssociationControl/_Comment"/>
+                    </Record>
+                  </PropertyValue>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Core.OptimisticConcurrency">
+          <Collection>
+            <PropertyPath>LocalLastChangedAt</PropertyPath>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/TicketID">
+        <Annotation Term="Common.Label" String="Ticket"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="Common.IsDigitSequence"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/CommentNo">
+        <Annotation Term="Common.Label" String="Comment"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="Common.IsDigitSequence"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/CommentText">
+        <Annotation Term="Common.Label" String="Comment"/>
+        <Annotation Term="UI.MultiLineText"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/CreatedBy">
+        <Annotation Term="Common.Label" String="Written By"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/CreatedAt">
+        <Annotation Term="Common.Label" String="Written At"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType/LocalLastChangedAt">
+        <Annotation Term="Common.Label" String="Local Changed At"/>
+        <Annotation Term="Core.Computed"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CommentType">
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Comment"/>
+            <PropertyValue Property="TypeNamePlural" String="Comments"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="CreatedBy"/>
+              </Record>
+            </PropertyValue>
+            <PropertyValue Property="Description">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="CommentText"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CommentNo"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CommentText"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CreatedBy"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CreatedAt"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.Identification">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CommentText"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CreatedBy"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="CreatedAt"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.Facets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="ID" String="Comment"/>
+              <PropertyValue Property="Label" String="Comment"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.Identification"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.PresentationVariant">
+          <Record Type="UI.PresentationVariantType">
+            <PropertyValue Property="SortOrder">
+              <Collection>
+                <Record Type="Common.SortOrderType">
+                  <PropertyValue Property="Property" PropertyPath="CommentNo"/>
+                  <PropertyValue Property="Descending" Bool="false"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.CreatedBy" Path="CreatedBy"/>
+        <Annotation Term="Common.CreatedAt" Path="CreatedAt"/>
+        <Annotation Term="Common.Label" String="Comment of a helpdesk ticket"/>
+        <Annotation Term="Common.Messages" Path="SAP__Messages"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/Comment">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions">
+          <Record Type="Capabilities.NavigationRestrictionsType">
+            <PropertyValue Property="RestrictedProperties">
+              <Collection>
+                <Record>
+                  <PropertyValue Property="NavigationProperty" NavigationPropertyPath="_Ticket"/>
+                  <PropertyValue Property="InsertRestrictions">
+                    <Record Type="Capabilities.InsertRestrictionsType">
+                      <PropertyValue Property="Insertable" Bool="false"/>
+                    </Record>
+                  </PropertyValue>
+                  <PropertyValue Property="DeepUpdateSupport">
+                    <Record Type="Capabilities.DeepUpdateSupportType">
+                      <PropertyValue Property="Supported" Bool="false"/>
+                    </Record>
+                  </PropertyValue>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Core.OptimisticConcurrency">
+          <Collection>
+            <PropertyPath>LocalLastChangedAt</PropertyPath>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType/Status">
+        <Annotation Term="Common.Label" String="Status"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType/Priority">
+        <Annotation Term="Common.Label" String="Priority"/>
+        <Annotation Term="UI.Hidden"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType/StatusName">
+        <Annotation Term="Common.Label" String="Status"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType/PriorityName">
+        <Annotation Term="Common.Label" String="Priority"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType/TicketCount">
+        <Annotation Term="Common.Label" String="Tickets"/>
+        <Annotation Term="Core.Computed"/>
+      </Annotations>
+      <Annotations Target="SAP__self.TicketStatsType">
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Statistic"/>
+            <PropertyValue Property="TypeNamePlural" String="Tickets by Status and Priority"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="StatusName"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="StatusName"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="PriorityName"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="TicketCount"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>StatusName</PropertyPath>
+            <PropertyPath>PriorityName</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.PresentationVariant">
+          <Record Type="UI.PresentationVariantType">
+            <PropertyValue Property="SortOrder">
+              <Collection>
+                <Record Type="Common.SortOrderType">
+                  <PropertyValue Property="Property" PropertyPath="Status"/>
+                  <PropertyValue Property="Descending" Bool="false"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Common.Label" String="Tickets by status and priority"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/TicketStats">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.CategoryType/Category">
+        <Annotation Term="Common.Label" String="Category"/>
+        <Annotation Term="Common.Text" Path="CategoryName"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CategoryType/CategoryName">
+        <Annotation Term="Common.Label" String="Category"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CategoryType/Team">
+        <Annotation Term="Common.Label" String="Team"/>
+      </Annotations>
+      <Annotations Target="SAP__self.CategoryType">
+        <Annotation Term="Common.Label" String="Ticket category"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/Category">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.PriorityType/Priority">
+        <Annotation Term="Common.Label" String="Priority"/>
+        <Annotation Term="Common.Text" Path="PriorityName"/>
+      </Annotations>
+      <Annotations Target="SAP__self.PriorityType/PriorityName">
+        <Annotation Term="Common.Label" String="Priority"/>
+      </Annotations>
+      <Annotations Target="SAP__self.PriorityType/Criticality">
+        <Annotation Term="Common.Label" String="Criticality"/>
+      </Annotations>
+      <Annotations Target="SAP__self.PriorityType">
+        <Annotation Term="Common.Label" String="Ticket priority"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/Priority">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.StatusType/Status">
+        <Annotation Term="Common.Label" String="Status"/>
+        <Annotation Term="Common.Text" Path="StatusName"/>
+      </Annotations>
+      <Annotations Target="SAP__self.StatusType/StatusName">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="SAP__self.StatusType/Criticality">
+        <Annotation Term="Common.Label" String="Criticality"/>
+      </Annotations>
+      <Annotations Target="SAP__self.StatusType">
+        <Annotation Term="Common.Label" String="Ticket status"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container/Status">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+            <PropertyValue Property="QueryOptions">
+              <Record Type="Capabilities.ModificationQueryOptionsType">
+                <PropertyValue Property="SelectSupported" Bool="true"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="SAP__self.takeOver(SAP__self.TicketType)">
+        <Annotation Term="Core.OperationAvailable" Path="_it/__OperationControl/takeOver"/>
+      </Annotations>
+      <Annotations Target="SAP__self.resolve(SAP__self.TicketType)">
+        <Annotation Term="Core.OperationAvailable" Path="_it/__OperationControl/resolve"/>
+      </Annotations>
+      <Annotations Target="SAP__self.resolve(SAP__self.TicketType)/Resolution">
+        <Annotation Term="Common.Label" String="Resolution"/>
+      </Annotations>
+      <Annotations Target="SAP__self.reopen(SAP__self.TicketType)">
+        <Annotation Term="Core.OperationAvailable" Path="_it/__OperationControl/reopen"/>
+      </Annotations>
+      <Annotations Target="SAP__self.close(SAP__self.TicketType)">
+        <Annotation Term="Core.OperationAvailable" Path="_it/__OperationControl/close"/>
+      </Annotations>
+      <Annotations Target="SAP__self.Container">
+        <Annotation Term="Capabilities.BatchSupport">
+          <Record Type="Capabilities.BatchSupportType">
+            <PropertyValue Property="SupportedFormats">
+              <Collection>
+                <String>application/json</String>
+                <String>multipart/mixed</String>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.FilterFunctions">
+          <Collection>
+            <String>eq</String>
+            <String>ne</String>
+            <String>gt</String>
+            <String>ge</String>
+            <String>lt</String>
+            <String>le</String>
+            <String>and</String>
+            <String>or</String>
+            <String>contains</String>
+            <String>startswith</String>
+            <String>endswith</String>
+            <String>any</String>
+            <String>all</String>
+          </Collection>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

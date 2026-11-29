@@ -1,0 +1,14 @@
+<mvc:View controllerName="rapt.app.controller.App" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" displayBlock="true" height="100%">
+  <Page id="shell" showHeader="{= !!${ui>/shell} }" enableScrolling="false" class="raptShell">
+    <customHeader>
+      <f:ShellBar id="shellBar" title="{ui>/shell/title}" secondTitle="{ui>/shell/launchpad}" homeIcon="{ui>/shell/logo}" homeIconTooltip="Home" homeIconPressed=".onHome" avatarPressed=".onAvatarPressed">
+        <f:profile>
+          <Avatar id="avatar" initials="{ui>/shell/user/initials}" tooltip="{ui>/shell/user/name}"/>
+        </f:profile>
+      </f:ShellBar>
+    </customHeader>
+    <content>
+      <App id="app"/>
+    </content>
+  </Page>
+</mvc:View>

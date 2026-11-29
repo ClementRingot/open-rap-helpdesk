@@ -1,0 +1,6 @@
+CLASS cl_abap_behavior_handler DEFINITION PUBLIC ABSTRACT INHERITING FROM cl_abap_behv.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS cl_abap_behavior_handler IMPLEMENTATION.
+ENDCLASS.

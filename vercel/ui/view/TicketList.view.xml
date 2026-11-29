@@ -1,0 +1,88 @@
+<mvc:View controllerName="rapt.app.controller.List" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:core="sap.ui.core" xmlns:rapt="rapt.app.controller">
+  <f:DynamicPage id="page" toggleHeaderOnTitleClick="true" headerPinned="false">
+    <f:customData><core:CustomData key="set" value="Ticket"/><core:CustomData key="floorplan" value="listReport"/></f:customData>
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <VariantManagement id="variants" level="H2" titleStyle="H2" supportPublic="false" supportContexts="false" supportApplyAutomatically="false"
+            selectedKey="{lr>/variant}" defaultKey="{lr>/defaultVariant}" modified="{lr>/modified}"
+            select=".onVariantSelect" save=".onVariantSave" manage=".onVariantManage"
+            items="{path: 'lr>/variants', templateShareable: false}">
+            <items><VariantItem key="{lr>key}" title="{lr>title}" author="{lr>author}" rename="{lr>changeable}" remove="{lr>changeable}" changeable="{lr>changeable}" favorite="{lr>favorite}"/></items>
+          </VariantManagement>
+        </f:heading>
+        <f:snappedContent><Text id="filterSummary" text="{lr>/summary}"/></f:snappedContent>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <FlexBox id="filterBar" wrap="Wrap" alignItems="End" class="raptFilterBar">
+          <VBox class="raptFilterItem" width="12rem"><Label text="Search" labelFor="search"/><SearchField id="search" width="100%" search=".onSearch"/></VBox>
+          
+          <VBox id="filterItem_TicketID" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/TicketID} === true }"><Label text="Ticket" labelFor="filter_TicketID"/><MultiInput id="filter_TicketID" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="=, &gt;, &lt;, a...b"><customData><core:CustomData key="property" value="TicketID"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_Category" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/Category} === true }"><Label text="Category" labelFor="filter_Category"/><MultiInput id="filter_Category" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="=, *, !=, a...b"><customData><core:CustomData key="property" value="Category"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_Priority" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/Priority} === true }"><Label text="Priority" labelFor="filter_Priority"/><MultiInput id="filter_Priority" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="=, *, !=, a...b"><customData><core:CustomData key="property" value="Priority"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_Status" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/Status} === true }"><Label text="Status" labelFor="filter_Status"/><MultiInput id="filter_Status" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="=, *, !=, a...b"><customData><core:CustomData key="property" value="Status"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_Team" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/Team} === true }"><Label text="Team" labelFor="filter_Team"/><MultiInput id="filter_Team" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="contains, =, *, !="><customData><core:CustomData key="property" value="Team"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_AssignedTo" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/AssignedTo} === true }"><Label text="Assigned To" labelFor="filter_AssignedTo"/><MultiInput id="filter_AssignedTo" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="contains, =, *, !="><customData><core:CustomData key="property" value="AssignedTo"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_Title" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/Title} === true }"><Label text="Title" labelFor="filter_Title"/><MultiInput id="filter_Title" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="contains, =, *, !="><customData><core:CustomData key="property" value="Title"/></customData></MultiInput></VBox>
+          <VBox id="filterItem_CreatedBy" class="raptFilterItem" width="12rem" visible="{= %{lr>/visible/CreatedBy} === true }"><Label text="Created By" labelFor="filter_CreatedBy"/><MultiInput id="filter_CreatedBy" width="100%" submit=".onFilterSubmit" tokenUpdate=".onFilterChange" showValueHelp="true" valueHelpRequest=".onFilterValueHelp" placeholder="contains, =, *, !="><customData><core:CustomData key="property" value="CreatedBy"/></customData></MultiInput></VBox>
+          <HBox id="filterButtons" class="raptFilterItem raptFilterButtons">
+            <Button id="go" text="Go" type="Emphasized" press=".onSearch"/>
+            <Button id="clearFilters" text="Clear" type="Transparent" press=".onClearFilters" class="sapUiTinyMarginBegin"/>
+            <Button id="adaptFilters" text="{= 'Adapt Filters' + (${lr>/active} > 0 ? ' (' + ${lr>/active} + ')' : '') }" type="Transparent" press=".onAdaptFilters" class="sapUiTinyMarginBegin"/>
+          </HBox>
+        </FlexBox>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <VBox id="content" renderType="Bare" height="100%">
+      
+      
+      <Table id="table" visible="{= ${lr>/view} !== 'chart' }" growing="true" growingThreshold="25" growingScrollToLoad="true" mode="SingleSelectLeft" selectionChange=".onSelectionChange" updateFinished=".onUpdateFinished" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Ticket', parameters: {$count: true, $orderby: 'TicketID desc'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title id="tableTitle" text="{lr>/tableTitle}" level="H3"><customData><core:CustomData key="plural" value="Tickets"/></customData></Title>
+            <ToolbarSpacer/>
+            
+            <Button id="create" text="Create" type="Transparent" press=".onCreate" visible="{= %{ui&gt;/permissions/Ticket/create} !== false }"/>
+            <Button id="delete" text="Delete" type="Transparent" press=".onDelete" enabled="{ui>/tableSelected}"/>
+            <Button id="tableAction_takeOver" text="Take Over" press=".onAction" enabled="{ui>/tableSelected}">
+            <customData><core:CustomData key="action" value="takeOver"/><core:CustomData key="scope" value="list"/><core:CustomData key="owner" value="table"/></customData>
+          </Button>
+            <Button id="tableSettings" icon="sap-icon://action-settings" tooltip="Table settings" type="Transparent" press=".onTableSettings"/>
+            
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+            <Column id="TicketCol_TicketID" visible="{= %{lr>/columns/TicketID} !== false }"><Text text="Ticket"/></Column>
+            <Column id="TicketCol_Title" visible="{= %{lr>/columns/Title} !== false }"><Text text="Title"/></Column>
+            <Column id="TicketCol_Category" visible="{= %{lr>/columns/Category} !== false }"><Text text="Category"/></Column>
+            <Column id="TicketCol_Priority" visible="{= %{lr>/columns/Priority} !== false }"><Text text="Priority"/></Column>
+            <Column id="TicketCol_Status" visible="{= %{lr>/columns/Status} !== false }"><Text text="Status"/></Column>
+            <Column id="TicketCol_Team" visible="{= %{lr>/columns/Team} !== false }"><Text text="Team"/></Column>
+            <Column id="TicketCol_AssignedTo" visible="{= %{lr>/columns/AssignedTo} !== false }"><Text text="Assigned To"/></Column>
+            <Column id="TicketCol_CreatedBy" visible="{= %{lr>/columns/CreatedBy} !== false }" demandPopin="true" minScreenWidth="Tablet"><Text text="Created By"/></Column>
+            
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation" press=".onItemPress">
+            <cells>
+              <Text text="{TicketID}"/>
+              <Text text="{Title}"/>
+              <Text text="{= ${CategoryName} ? ${CategoryName} : ${Category} }"/>
+              <ObjectStatus text="{= ${PriorityName} ? ${PriorityName} : ${Priority} }" state="{= %{PriorityCriticality} === 1 ? 'Error' : %{PriorityCriticality} === 2 ? 'Warning' : %{PriorityCriticality} === 3 ? 'Success' : 'None' }"/>
+              <ObjectStatus text="{= ${StatusName} ? ${StatusName} : ${Status} }" state="{= %{StatusCriticality} === 1 ? 'Error' : %{StatusCriticality} === 2 ? 'Warning' : %{StatusCriticality} === 3 ? 'Success' : 'None' }"/>
+              <Text text="{Team}"/>
+              <Text text="{AssignedTo}"/>
+              <Text text="{CreatedBy}"/>
+              
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

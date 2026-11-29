@@ -1,0 +1,11 @@
+@EndUserText.label : 'Ticket priorities'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #C
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zhd_priority {
+  key client                : abap.clnt not null;
+  key priority              : abap.char(1) not null;
+  priority_name             : abap.char(20);
+  criticality               : abap.int1;
+}

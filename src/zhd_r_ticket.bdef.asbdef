@@ -1,0 +1,71 @@
+managed implementation in class zbp_hd_r_ticket unique;
+strict ( 2 );
+
+define behavior for ZHD_R_Ticket alias Ticket
+persistent table zhd_ticket
+late numbering
+lock master
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update ( features : instance );
+  delete;
+  association _Comment { create ( features : instance ); }
+
+  field ( readonly ) TicketID, Status, Team, AssignedTo, Resolution,
+                     CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+  field ( mandatory ) Title, Category, Priority;
+
+  action ( features : instance ) takeOver result [1] $self;
+  action ( features : instance ) resolve parameter ZHD_A_Resolve result [1] $self;
+  action ( features : instance ) reopen result [1] $self;
+  action ( features : instance ) close result [1] $self;
+
+  determination setDefaults on modify { create; }
+  determination setTeam on modify { create; field Category; }
+
+  validation validateCategory on save { create; field Category; }
+  validation validatePriority on save { create; field Priority; }
+
+  mapping for zhd_ticket corresponding
+  {
+    TicketID           = ticket_id;
+    Title              = title;
+    Description        = description;
+    Category           = category;
+    Priority           = priority;
+    Status             = status;
+    Team               = team;
+    AssignedTo         = assigned_to;
+    Resolution         = resolution;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedBy      = last_changed_by;
+    LastChangedAt      = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}
+
+define behavior for ZHD_R_Comment alias Comment
+persistent table zhd_comment
+late numbering
+lock dependent by _Ticket
+authorization dependent by _Ticket
+etag master LocalLastChangedAt
+{
+  association _Ticket;
+
+  field ( readonly ) TicketID, CommentNo, CreatedBy, CreatedAt, LocalLastChangedAt;
+  field ( mandatory ) CommentText;
+
+  mapping for zhd_comment corresponding
+  {
+    TicketID           = ticket_id;
+    CommentNo          = comment_no;
+    CommentText        = comment_text;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}

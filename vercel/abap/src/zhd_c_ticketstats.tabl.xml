@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TABL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD02V>
+    <TABNAME>ZHD_C_TICKETSTATS</TABNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <TABCLASS>TRANSP</TABCLASS>
+    <DDTEXT>CDS entity ZHD_C_TicketStats</DDTEXT>
+    <CONTFLAG>A</CONTFLAG>
+   </DD02V>
+   <DD03P_TABLE>
+    <DD03P>
+     <FIELDNAME>STATUS</FIELDNAME>
+     <KEYFLAG>X</KEYFLAG>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>PRIORITY</FIELDNAME>
+     <KEYFLAG>X</KEYFLAG>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000001</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>STATUSNAME</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000020</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>PRIORITYNAME</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000020</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>TICKETCOUNT</FIELDNAME>
+     <DATATYPE>INT4</DATATYPE>
+    </DD03P>
+   </DD03P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>

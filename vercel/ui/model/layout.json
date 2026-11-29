@@ -1,0 +1,1909 @@
+{
+  "title": "Tickets",
+  "servicePath": "/sap/opu/odata4/sap/zhd_ui_ticket_o4/srvd/sap/zhd_ui_ticket/0001/",
+  "namespace": "com.sap.gateway.srvd.zhd_ui_ticket.v0001",
+  "start": "Ticket",
+  "pages": [
+    {
+      "set": "Ticket",
+      "entityType": "TicketType",
+      "typeName": "Ticket",
+      "typeNamePlural": "Tickets",
+      "keys": [
+        "TicketID"
+      ],
+      "sections": [
+        {
+          "id": "Ticket",
+          "label": "Ticket",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "Title",
+              "label": "Title",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 80
+            },
+            {
+              "property": "Description",
+              "label": "Description",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 1000,
+              "multiLine": true
+            },
+            {
+              "property": "Category",
+              "label": "Category",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 10,
+              "valueHelp": {
+                "set": "Category",
+                "element": "Category",
+                "label": "Ticket category",
+                "columns": [
+                  {
+                    "property": "Category",
+                    "label": "Category",
+                    "string": true
+                  },
+                  {
+                    "property": "CategoryName",
+                    "label": "Category",
+                    "string": true
+                  },
+                  {
+                    "property": "Team",
+                    "label": "Team",
+                    "string": true
+                  }
+                ],
+                "validation": true,
+                "fixedValues": true
+              },
+              "text": {
+                "property": "CategoryName",
+                "arrangement": "TextOnly"
+              }
+            },
+            {
+              "property": "Priority",
+              "label": "Priority",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 1,
+              "valueHelp": {
+                "set": "Priority",
+                "element": "Priority",
+                "label": "Ticket priority",
+                "columns": [
+                  {
+                    "property": "Priority",
+                    "label": "Priority",
+                    "string": true
+                  },
+                  {
+                    "property": "PriorityName",
+                    "label": "Priority",
+                    "string": true
+                  },
+                  {
+                    "property": "Criticality",
+                    "label": "Criticality",
+                    "string": false
+                  }
+                ],
+                "validation": true,
+                "fixedValues": true
+              },
+              "criticality": "PriorityCriticality",
+              "text": {
+                "property": "PriorityName",
+                "arrangement": "TextOnly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "Handling",
+          "label": "Handling",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "Team",
+              "label": "Team",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 10
+            },
+            {
+              "property": "AssignedTo",
+              "label": "Assigned To",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 12
+            },
+            {
+              "property": "Resolution",
+              "label": "Resolution",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 255,
+              "multiLine": true
+            },
+            {
+              "property": "CreatedBy",
+              "label": "Created By",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 12
+            },
+            {
+              "property": "CreatedAt",
+              "label": "Created At",
+              "kind": "datetime",
+              "edm": "Edm.DateTimeOffset",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            },
+            {
+              "property": "LastChangedAt",
+              "label": "Changed At",
+              "kind": "datetime",
+              "edm": "Edm.DateTimeOffset",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            }
+          ]
+        },
+        {
+          "id": "Comment",
+          "label": "Comments",
+          "kind": "table",
+          "table": {
+            "set": "Comment",
+            "columns": [
+              {
+                "property": "CommentNo",
+                "label": "Comment",
+                "kind": "digits",
+                "edm": "Edm.String",
+                "key": true,
+                "computed": true,
+                "immutable": false,
+                "mandatory": false,
+                "dynamic": false,
+                "maxLength": 4,
+                "importance": "Low"
+              },
+              {
+                "property": "CommentText",
+                "label": "Comment",
+                "kind": "text",
+                "edm": "Edm.String",
+                "key": false,
+                "computed": false,
+                "immutable": false,
+                "mandatory": true,
+                "dynamic": false,
+                "maxLength": 1000,
+                "multiLine": true,
+                "importance": "High"
+              },
+              {
+                "property": "CreatedBy",
+                "label": "Written By",
+                "kind": "text",
+                "edm": "Edm.String",
+                "key": false,
+                "computed": true,
+                "immutable": false,
+                "mandatory": false,
+                "dynamic": false,
+                "maxLength": 12,
+                "importance": "High"
+              },
+              {
+                "property": "CreatedAt",
+                "label": "Written At",
+                "kind": "datetime",
+                "edm": "Edm.DateTimeOffset",
+                "key": false,
+                "computed": true,
+                "immutable": false,
+                "mandatory": false,
+                "dynamic": false,
+                "importance": "Medium"
+              }
+            ],
+            "actions": [],
+            "insertable": true,
+            "deletable": false,
+            "navigable": true,
+            "navigation": "_Comment",
+            "orderby": "CommentNo"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "takeOver",
+          "qualified": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.takeOver",
+          "label": "Take Over",
+          "static": false,
+          "factory": false,
+          "kind": "action",
+          "parameters": [],
+          "dynamic": true,
+          "returnsEntity": true
+        },
+        {
+          "name": "resolve",
+          "qualified": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.resolve",
+          "label": "Resolve",
+          "static": false,
+          "factory": false,
+          "kind": "action",
+          "parameters": [
+            {
+              "name": "Resolution",
+              "label": "Resolution",
+              "kind": "text",
+              "edm": "Edm.String"
+            }
+          ],
+          "dynamic": true,
+          "returnsEntity": true
+        },
+        {
+          "name": "reopen",
+          "qualified": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.reopen",
+          "label": "Reopen",
+          "static": false,
+          "factory": false,
+          "kind": "action",
+          "parameters": [],
+          "dynamic": true,
+          "returnsEntity": true
+        },
+        {
+          "name": "close",
+          "qualified": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.close",
+          "label": "Close",
+          "static": false,
+          "factory": false,
+          "kind": "action",
+          "parameters": [],
+          "dynamic": true,
+          "returnsEntity": true
+        }
+      ],
+      "updatable": true,
+      "deletable": true,
+      "insertable": true,
+      "updatableDynamic": true,
+      "deletableDynamic": true,
+      "fields": {
+        "TicketID": {
+          "property": "TicketID",
+          "label": "Ticket",
+          "kind": "digits",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 8
+        },
+        "Title": {
+          "property": "Title",
+          "label": "Title",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": true,
+          "dynamic": false,
+          "maxLength": 80
+        },
+        "Description": {
+          "property": "Description",
+          "label": "Description",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1000,
+          "multiLine": true
+        },
+        "Category": {
+          "property": "Category",
+          "label": "Category",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": true,
+          "dynamic": false,
+          "maxLength": 10,
+          "valueHelp": {
+            "set": "Category",
+            "element": "Category",
+            "label": "Ticket category",
+            "columns": [
+              {
+                "property": "Category",
+                "label": "Category",
+                "string": true
+              },
+              {
+                "property": "CategoryName",
+                "label": "Category",
+                "string": true
+              },
+              {
+                "property": "Team",
+                "label": "Team",
+                "string": true
+              }
+            ],
+            "validation": true,
+            "fixedValues": true
+          },
+          "text": {
+            "property": "CategoryName",
+            "arrangement": "TextOnly"
+          }
+        },
+        "CategoryName": {
+          "property": "CategoryName",
+          "label": "Category",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 40
+        },
+        "Priority": {
+          "property": "Priority",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": true,
+          "dynamic": false,
+          "maxLength": 1,
+          "valueHelp": {
+            "set": "Priority",
+            "element": "Priority",
+            "label": "Ticket priority",
+            "columns": [
+              {
+                "property": "Priority",
+                "label": "Priority",
+                "string": true
+              },
+              {
+                "property": "PriorityName",
+                "label": "Priority",
+                "string": true
+              },
+              {
+                "property": "Criticality",
+                "label": "Criticality",
+                "string": false
+              }
+            ],
+            "validation": true,
+            "fixedValues": true
+          },
+          "criticality": "PriorityCriticality",
+          "text": {
+            "property": "PriorityName",
+            "arrangement": "TextOnly"
+          }
+        },
+        "PriorityName": {
+          "property": "PriorityName",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "PriorityCriticality": {
+          "property": "PriorityCriticality",
+          "label": "Criticality",
+          "kind": "integer",
+          "edm": "Edm.Byte",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        },
+        "Status": {
+          "property": "Status",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1,
+          "valueHelp": {
+            "set": "Status",
+            "element": "Status",
+            "label": "Ticket status",
+            "columns": [
+              {
+                "property": "Status",
+                "label": "Status",
+                "string": true
+              },
+              {
+                "property": "StatusName",
+                "label": "Status",
+                "string": true
+              },
+              {
+                "property": "Criticality",
+                "label": "Criticality",
+                "string": false
+              }
+            ],
+            "fixedValues": true
+          },
+          "criticality": "StatusCriticality",
+          "text": {
+            "property": "StatusName",
+            "arrangement": "TextOnly"
+          }
+        },
+        "StatusName": {
+          "property": "StatusName",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "StatusCriticality": {
+          "property": "StatusCriticality",
+          "label": "Criticality",
+          "kind": "integer",
+          "edm": "Edm.Byte",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        },
+        "Team": {
+          "property": "Team",
+          "label": "Team",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 10
+        },
+        "AssignedTo": {
+          "property": "AssignedTo",
+          "label": "Assigned To",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 12
+        },
+        "Resolution": {
+          "property": "Resolution",
+          "label": "Resolution",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 255,
+          "multiLine": true
+        },
+        "CreatedBy": {
+          "property": "CreatedBy",
+          "label": "Created By",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 12
+        },
+        "CreatedAt": {
+          "property": "CreatedAt",
+          "label": "Created At",
+          "kind": "datetime",
+          "edm": "Edm.DateTimeOffset",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        },
+        "LastChangedBy": {
+          "property": "LastChangedBy",
+          "label": "Changed By",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 12
+        },
+        "LastChangedAt": {
+          "property": "LastChangedAt",
+          "label": "Changed At",
+          "kind": "datetime",
+          "edm": "Edm.DateTimeOffset",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        },
+        "LocalLastChangedAt": {
+          "property": "LocalLastChangedAt",
+          "label": "Local Changed At",
+          "kind": "datetime",
+          "edm": "Edm.DateTimeOffset",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [],
+      "selectionVariants": [],
+      "title": "Title",
+      "description": "TicketID",
+      "headerFacets": [
+        {
+          "kind": "dataPoint",
+          "id": "Status",
+          "title": "Status",
+          "field": {
+            "property": "Status",
+            "label": "Status",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Status",
+              "element": "Status",
+              "label": "Ticket status",
+              "columns": [
+                {
+                  "property": "Status",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "StatusName",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "fixedValues": true
+            },
+            "criticality": "StatusCriticality",
+            "text": {
+              "property": "StatusName",
+              "arrangement": "TextOnly"
+            }
+          }
+        },
+        {
+          "kind": "dataPoint",
+          "id": "Priority",
+          "title": "Priority",
+          "field": {
+            "property": "Priority",
+            "label": "Priority",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Priority",
+              "element": "Priority",
+              "label": "Ticket priority",
+              "columns": [
+                {
+                  "property": "Priority",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "PriorityName",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "validation": true,
+              "fixedValues": true
+            },
+            "criticality": "PriorityCriticality",
+            "text": {
+              "property": "PriorityName",
+              "arrangement": "TextOnly"
+            }
+          }
+        }
+      ],
+      "list": {
+        "table": {
+          "set": "Ticket",
+          "columns": [
+            {
+              "property": "TicketID",
+              "label": "Ticket",
+              "kind": "digits",
+              "edm": "Edm.String",
+              "key": true,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 8,
+              "importance": "High"
+            },
+            {
+              "property": "Title",
+              "label": "Title",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 80,
+              "importance": "High"
+            },
+            {
+              "property": "Category",
+              "label": "Category",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 10,
+              "valueHelp": {
+                "set": "Category",
+                "element": "Category",
+                "label": "Ticket category",
+                "columns": [
+                  {
+                    "property": "Category",
+                    "label": "Category",
+                    "string": true
+                  },
+                  {
+                    "property": "CategoryName",
+                    "label": "Category",
+                    "string": true
+                  },
+                  {
+                    "property": "Team",
+                    "label": "Team",
+                    "string": true
+                  }
+                ],
+                "validation": true,
+                "fixedValues": true
+              },
+              "text": {
+                "property": "CategoryName",
+                "arrangement": "TextOnly"
+              },
+              "importance": "Medium"
+            },
+            {
+              "property": "Priority",
+              "label": "Priority",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 1,
+              "valueHelp": {
+                "set": "Priority",
+                "element": "Priority",
+                "label": "Ticket priority",
+                "columns": [
+                  {
+                    "property": "Priority",
+                    "label": "Priority",
+                    "string": true
+                  },
+                  {
+                    "property": "PriorityName",
+                    "label": "Priority",
+                    "string": true
+                  },
+                  {
+                    "property": "Criticality",
+                    "label": "Criticality",
+                    "string": false
+                  }
+                ],
+                "validation": true,
+                "fixedValues": true
+              },
+              "criticality": "PriorityCriticality",
+              "text": {
+                "property": "PriorityName",
+                "arrangement": "TextOnly"
+              },
+              "importance": "High"
+            },
+            {
+              "property": "Status",
+              "label": "Status",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 1,
+              "valueHelp": {
+                "set": "Status",
+                "element": "Status",
+                "label": "Ticket status",
+                "columns": [
+                  {
+                    "property": "Status",
+                    "label": "Status",
+                    "string": true
+                  },
+                  {
+                    "property": "StatusName",
+                    "label": "Status",
+                    "string": true
+                  },
+                  {
+                    "property": "Criticality",
+                    "label": "Criticality",
+                    "string": false
+                  }
+                ],
+                "fixedValues": true
+              },
+              "criticality": "StatusCriticality",
+              "text": {
+                "property": "StatusName",
+                "arrangement": "TextOnly"
+              },
+              "importance": "High"
+            },
+            {
+              "property": "Team",
+              "label": "Team",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 10,
+              "importance": "Medium"
+            },
+            {
+              "property": "AssignedTo",
+              "label": "Assigned To",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 12,
+              "importance": "Medium"
+            },
+            {
+              "property": "CreatedBy",
+              "label": "Created By",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 12,
+              "importance": "Low"
+            }
+          ],
+          "actions": [
+            {
+              "name": "takeOver",
+              "qualified": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.takeOver",
+              "label": "Take Over",
+              "static": false,
+              "factory": false,
+              "kind": "action",
+              "parameters": [],
+              "dynamic": true,
+              "returnsEntity": true
+            }
+          ],
+          "insertable": true,
+          "deletable": true,
+          "navigable": true,
+          "orderby": "TicketID desc"
+        },
+        "selectionFields": [
+          {
+            "property": "TicketID",
+            "label": "Ticket",
+            "kind": "digits",
+            "edm": "Edm.String",
+            "key": true,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 8
+          },
+          {
+            "property": "Category",
+            "label": "Category",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 10,
+            "valueHelp": {
+              "set": "Category",
+              "element": "Category",
+              "label": "Ticket category",
+              "columns": [
+                {
+                  "property": "Category",
+                  "label": "Category",
+                  "string": true
+                },
+                {
+                  "property": "CategoryName",
+                  "label": "Category",
+                  "string": true
+                },
+                {
+                  "property": "Team",
+                  "label": "Team",
+                  "string": true
+                }
+              ],
+              "validation": true,
+              "fixedValues": true
+            },
+            "text": {
+              "property": "CategoryName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Priority",
+            "label": "Priority",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Priority",
+              "element": "Priority",
+              "label": "Ticket priority",
+              "columns": [
+                {
+                  "property": "Priority",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "PriorityName",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "validation": true,
+              "fixedValues": true
+            },
+            "criticality": "PriorityCriticality",
+            "text": {
+              "property": "PriorityName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Status",
+            "label": "Status",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Status",
+              "element": "Status",
+              "label": "Ticket status",
+              "columns": [
+                {
+                  "property": "Status",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "StatusName",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "fixedValues": true
+            },
+            "criticality": "StatusCriticality",
+            "text": {
+              "property": "StatusName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Team",
+            "label": "Team",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 10
+          },
+          {
+            "property": "AssignedTo",
+            "label": "Assigned To",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 12
+          }
+        ],
+        "filterFields": [
+          {
+            "property": "TicketID",
+            "label": "Ticket",
+            "kind": "digits",
+            "edm": "Edm.String",
+            "key": true,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 8
+          },
+          {
+            "property": "Category",
+            "label": "Category",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 10,
+            "valueHelp": {
+              "set": "Category",
+              "element": "Category",
+              "label": "Ticket category",
+              "columns": [
+                {
+                  "property": "Category",
+                  "label": "Category",
+                  "string": true
+                },
+                {
+                  "property": "CategoryName",
+                  "label": "Category",
+                  "string": true
+                },
+                {
+                  "property": "Team",
+                  "label": "Team",
+                  "string": true
+                }
+              ],
+              "validation": true,
+              "fixedValues": true
+            },
+            "text": {
+              "property": "CategoryName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Priority",
+            "label": "Priority",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Priority",
+              "element": "Priority",
+              "label": "Ticket priority",
+              "columns": [
+                {
+                  "property": "Priority",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "PriorityName",
+                  "label": "Priority",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "validation": true,
+              "fixedValues": true
+            },
+            "criticality": "PriorityCriticality",
+            "text": {
+              "property": "PriorityName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Status",
+            "label": "Status",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 1,
+            "valueHelp": {
+              "set": "Status",
+              "element": "Status",
+              "label": "Ticket status",
+              "columns": [
+                {
+                  "property": "Status",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "StatusName",
+                  "label": "Status",
+                  "string": true
+                },
+                {
+                  "property": "Criticality",
+                  "label": "Criticality",
+                  "string": false
+                }
+              ],
+              "fixedValues": true
+            },
+            "criticality": "StatusCriticality",
+            "text": {
+              "property": "StatusName",
+              "arrangement": "TextOnly"
+            }
+          },
+          {
+            "property": "Team",
+            "label": "Team",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 10
+          },
+          {
+            "property": "AssignedTo",
+            "label": "Assigned To",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 12
+          },
+          {
+            "property": "Title",
+            "label": "Title",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": false,
+            "immutable": false,
+            "mandatory": true,
+            "dynamic": false,
+            "maxLength": 80,
+            "importance": "High"
+          },
+          {
+            "property": "CreatedBy",
+            "label": "Created By",
+            "kind": "text",
+            "edm": "Edm.String",
+            "key": false,
+            "computed": true,
+            "immutable": false,
+            "mandatory": false,
+            "dynamic": false,
+            "maxLength": 12,
+            "importance": "Low"
+          }
+        ],
+        "searchable": true
+      }
+    },
+    {
+      "set": "Comment",
+      "entityType": "CommentType",
+      "typeName": "Comment",
+      "typeNamePlural": "Comments",
+      "keys": [
+        "TicketID",
+        "CommentNo"
+      ],
+      "sections": [
+        {
+          "id": "Comment",
+          "label": "Comment",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "CommentText",
+              "label": "Comment",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": true,
+              "dynamic": false,
+              "maxLength": 1000,
+              "multiLine": true
+            },
+            {
+              "property": "CreatedBy",
+              "label": "Written By",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 12
+            },
+            {
+              "property": "CreatedAt",
+              "label": "Written At",
+              "kind": "datetime",
+              "edm": "Edm.DateTimeOffset",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            }
+          ]
+        }
+      ],
+      "actions": [],
+      "updatable": false,
+      "deletable": false,
+      "insertable": false,
+      "updatableDynamic": false,
+      "deletableDynamic": false,
+      "fields": {
+        "TicketID": {
+          "property": "TicketID",
+          "label": "Ticket",
+          "kind": "digits",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 8
+        },
+        "CommentNo": {
+          "property": "CommentNo",
+          "label": "Comment",
+          "kind": "digits",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 4
+        },
+        "CommentText": {
+          "property": "CommentText",
+          "label": "Comment",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": true,
+          "dynamic": false,
+          "maxLength": 1000,
+          "multiLine": true
+        },
+        "CreatedBy": {
+          "property": "CreatedBy",
+          "label": "Written By",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 12
+        },
+        "CreatedAt": {
+          "property": "CreatedAt",
+          "label": "Written At",
+          "kind": "datetime",
+          "edm": "Edm.DateTimeOffset",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        },
+        "LocalLastChangedAt": {
+          "property": "LocalLastChangedAt",
+          "label": "Local Changed At",
+          "kind": "datetime",
+          "edm": "Edm.DateTimeOffset",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [],
+      "selectionVariants": [],
+      "title": "CreatedBy",
+      "description": "CommentText"
+    },
+    {
+      "set": "TicketStats",
+      "entityType": "TicketStatsType",
+      "typeName": "Statistic",
+      "typeNamePlural": "Tickets by Status and Priority",
+      "keys": [
+        "Status",
+        "Priority"
+      ],
+      "sections": [
+        {
+          "id": "General",
+          "label": "General Information",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "StatusName",
+              "label": "Status",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 20
+            },
+            {
+              "property": "PriorityName",
+              "label": "Priority",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 20
+            },
+            {
+              "property": "TicketCount",
+              "label": "Tickets",
+              "kind": "integer",
+              "edm": "Edm.Int32",
+              "key": false,
+              "computed": true,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            }
+          ]
+        }
+      ],
+      "actions": [],
+      "updatable": false,
+      "deletable": false,
+      "insertable": false,
+      "updatableDynamic": false,
+      "deletableDynamic": false,
+      "fields": {
+        "Status": {
+          "property": "Status",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": false,
+          "immutable": true,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1
+        },
+        "Priority": {
+          "property": "Priority",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": false,
+          "immutable": true,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1
+        },
+        "StatusName": {
+          "property": "StatusName",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "PriorityName": {
+          "property": "PriorityName",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "TicketCount": {
+          "property": "TicketCount",
+          "label": "Tickets",
+          "kind": "integer",
+          "edm": "Edm.Int32",
+          "key": false,
+          "computed": true,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [
+        {
+          "title": "Tickets by status",
+          "type": "column",
+          "dimension": {
+            "property": "StatusName",
+            "label": "Status",
+            "kind": "text"
+          },
+          "measures": [
+            {
+              "property": "TicketCount",
+              "label": "Tickets",
+              "aggregation": "sum"
+            }
+          ],
+          "qualifier": "ByStatus"
+        }
+      ],
+      "selectionVariants": [],
+      "title": "StatusName"
+    },
+    {
+      "set": "Category",
+      "entityType": "CategoryType",
+      "typeName": "Category",
+      "typeNamePlural": "Category",
+      "keys": [
+        "Category"
+      ],
+      "sections": [
+        {
+          "id": "General",
+          "label": "General Information",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "Category",
+              "label": "Category",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": true,
+              "computed": false,
+              "immutable": true,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 10,
+              "text": {
+                "property": "CategoryName",
+                "arrangement": "TextFirst"
+              }
+            },
+            {
+              "property": "CategoryName",
+              "label": "Category",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 40
+            },
+            {
+              "property": "Team",
+              "label": "Team",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 10
+            }
+          ]
+        }
+      ],
+      "actions": [],
+      "updatable": false,
+      "deletable": false,
+      "insertable": false,
+      "updatableDynamic": false,
+      "deletableDynamic": false,
+      "fields": {
+        "Category": {
+          "property": "Category",
+          "label": "Category",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": false,
+          "immutable": true,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 10,
+          "text": {
+            "property": "CategoryName",
+            "arrangement": "TextFirst"
+          }
+        },
+        "CategoryName": {
+          "property": "CategoryName",
+          "label": "Category",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 40
+        },
+        "Team": {
+          "property": "Team",
+          "label": "Team",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 10
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [],
+      "selectionVariants": []
+    },
+    {
+      "set": "Priority",
+      "entityType": "PriorityType",
+      "typeName": "Priority",
+      "typeNamePlural": "Priority",
+      "keys": [
+        "Priority"
+      ],
+      "sections": [
+        {
+          "id": "General",
+          "label": "General Information",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "Priority",
+              "label": "Priority",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": true,
+              "computed": false,
+              "immutable": true,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 1,
+              "text": {
+                "property": "PriorityName",
+                "arrangement": "TextFirst"
+              }
+            },
+            {
+              "property": "PriorityName",
+              "label": "Priority",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 20
+            },
+            {
+              "property": "Criticality",
+              "label": "Criticality",
+              "kind": "integer",
+              "edm": "Edm.Byte",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            }
+          ]
+        }
+      ],
+      "actions": [],
+      "updatable": false,
+      "deletable": false,
+      "insertable": false,
+      "updatableDynamic": false,
+      "deletableDynamic": false,
+      "fields": {
+        "Priority": {
+          "property": "Priority",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": false,
+          "immutable": true,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1,
+          "text": {
+            "property": "PriorityName",
+            "arrangement": "TextFirst"
+          }
+        },
+        "PriorityName": {
+          "property": "PriorityName",
+          "label": "Priority",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "Criticality": {
+          "property": "Criticality",
+          "label": "Criticality",
+          "kind": "integer",
+          "edm": "Edm.Byte",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [],
+      "selectionVariants": []
+    },
+    {
+      "set": "Status",
+      "entityType": "StatusType",
+      "typeName": "Status",
+      "typeNamePlural": "Status",
+      "keys": [
+        "Status"
+      ],
+      "sections": [
+        {
+          "id": "General",
+          "label": "General Information",
+          "kind": "form",
+          "fields": [
+            {
+              "property": "Status",
+              "label": "Status",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": true,
+              "computed": false,
+              "immutable": true,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 1,
+              "text": {
+                "property": "StatusName",
+                "arrangement": "TextFirst"
+              }
+            },
+            {
+              "property": "StatusName",
+              "label": "Status",
+              "kind": "text",
+              "edm": "Edm.String",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false,
+              "maxLength": 20
+            },
+            {
+              "property": "Criticality",
+              "label": "Criticality",
+              "kind": "integer",
+              "edm": "Edm.Byte",
+              "key": false,
+              "computed": false,
+              "immutable": false,
+              "mandatory": false,
+              "dynamic": false
+            }
+          ]
+        }
+      ],
+      "actions": [],
+      "updatable": false,
+      "deletable": false,
+      "insertable": false,
+      "updatableDynamic": false,
+      "deletableDynamic": false,
+      "fields": {
+        "Status": {
+          "property": "Status",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": true,
+          "computed": false,
+          "immutable": true,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 1,
+          "text": {
+            "property": "StatusName",
+            "arrangement": "TextFirst"
+          }
+        },
+        "StatusName": {
+          "property": "StatusName",
+          "label": "Status",
+          "kind": "text",
+          "edm": "Edm.String",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false,
+          "maxLength": 20
+        },
+        "Criticality": {
+          "property": "Criticality",
+          "label": "Criticality",
+          "kind": "integer",
+          "edm": "Edm.Byte",
+          "key": false,
+          "computed": false,
+          "immutable": false,
+          "mandatory": false,
+          "dynamic": false
+        }
+      },
+      "floorplan": "listReport",
+      "charts": [],
+      "selectionVariants": []
+    }
+  ]
+}

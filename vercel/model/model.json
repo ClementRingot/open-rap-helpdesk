@@ -1,0 +1,3723 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "open-rap-runtime",
+    "version": "0.2.1"
+  },
+  "service": {
+    "name": "ZHD_UI_TICKET",
+    "binding": "ZHD_UI_TICKET_O4",
+    "version": "0001",
+    "namespace": "com.sap.gateway.srvd.zhd_ui_ticket.v0001",
+    "path": "/sap/opu/odata4/sap/zhd_ui_ticket_o4/srvd/sap/zhd_ui_ticket/0001/",
+    "entitySets": [
+      {
+        "name": "Ticket",
+        "entity": "ZHD_C_Ticket"
+      },
+      {
+        "name": "Comment",
+        "entity": "ZHD_C_Comment"
+      },
+      {
+        "name": "TicketStats",
+        "entity": "ZHD_C_TicketStats"
+      },
+      {
+        "name": "Category",
+        "entity": "ZHD_I_Category"
+      },
+      {
+        "name": "Priority",
+        "entity": "ZHD_I_Priority"
+      },
+      {
+        "name": "Status",
+        "entity": "ZHD_I_Status"
+      }
+    ],
+    "annotations": {
+      "endusertext": {
+        "label": "Helpdesk service"
+      }
+    }
+  },
+  "tables": [
+    {
+      "name": "zhd_category",
+      "columns": [
+        {
+          "name": "client",
+          "type": {
+            "kind": "clnt",
+            "length": 3
+          },
+          "key": true,
+          "notNull": true,
+          "client": true
+        },
+        {
+          "name": "category",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "category_name",
+          "type": {
+            "kind": "char",
+            "length": 40
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "team",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        }
+      ],
+      "src": {
+        "file": "src/zhd_category.tabl.astabl",
+        "line": 1,
+        "column": 1
+      },
+      "description": "Ticket categories"
+    },
+    {
+      "name": "zhd_comment",
+      "columns": [
+        {
+          "name": "client",
+          "type": {
+            "kind": "clnt",
+            "length": 3
+          },
+          "key": true,
+          "notNull": true,
+          "client": true
+        },
+        {
+          "name": "ticket_id",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "comment_no",
+          "type": {
+            "kind": "numc",
+            "length": 4
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "comment_text",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "created_by",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "local_last_changed_at",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        }
+      ],
+      "src": {
+        "file": "src/zhd_comment.tabl.astabl",
+        "line": 1,
+        "column": 1
+      },
+      "description": "Comments of the helpdesk tickets"
+    },
+    {
+      "name": "zhd_priority",
+      "columns": [
+        {
+          "name": "client",
+          "type": {
+            "kind": "clnt",
+            "length": 3
+          },
+          "key": true,
+          "notNull": true,
+          "client": true
+        },
+        {
+          "name": "priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "priority_name",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "criticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        }
+      ],
+      "src": {
+        "file": "src/zhd_priority.tabl.astabl",
+        "line": 1,
+        "column": 1
+      },
+      "description": "Ticket priorities"
+    },
+    {
+      "name": "zhd_status",
+      "columns": [
+        {
+          "name": "client",
+          "type": {
+            "kind": "clnt",
+            "length": 3
+          },
+          "key": true,
+          "notNull": true,
+          "client": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "status_name",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "criticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        }
+      ],
+      "src": {
+        "file": "src/zhd_status.tabl.astabl",
+        "line": 1,
+        "column": 1
+      },
+      "description": "Ticket statuses"
+    },
+    {
+      "name": "zhd_ticket",
+      "columns": [
+        {
+          "name": "client",
+          "type": {
+            "kind": "clnt",
+            "length": 3
+          },
+          "key": true,
+          "notNull": true,
+          "client": true
+        },
+        {
+          "name": "ticket_id",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "notNull": true,
+          "client": false
+        },
+        {
+          "name": "title",
+          "type": {
+            "kind": "char",
+            "length": 80
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "description",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "category",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "team",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "assigned_to",
+          "type": {
+            "kind": "char",
+            "length": 12
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "resolution",
+          "type": {
+            "kind": "char",
+            "length": 255
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "created_by",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "last_changed_by",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_LASTCHANGE_USER"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "last_changed_at",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        },
+        {
+          "name": "local_last_changed_at",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "notNull": false,
+          "client": false
+        }
+      ],
+      "src": {
+        "file": "src/zhd_ticket.tabl.astabl",
+        "line": 1,
+        "column": 1
+      },
+      "description": "Helpdesk tickets"
+    }
+  ],
+  "entities": [
+    {
+      "name": "ZHD_A_Resolve",
+      "kind": "abstract",
+      "root": false,
+      "fields": [
+        {
+          "name": "Resolution",
+          "type": {
+            "kind": "char",
+            "length": 255
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Resolution"
+            }
+          },
+          "src": {
+            "file": "src/zhd_a_resolve.ddls.asddls",
+            "line": 5,
+            "column": 3
+          }
+        }
+      ],
+      "associations": [],
+      "annotations": {
+        "endusertext": {
+          "label": "Resolution of a ticket"
+        }
+      },
+      "src": {
+        "file": "src/zhd_a_resolve.ddls.asddls",
+        "line": 2,
+        "column": 24
+      }
+    },
+    {
+      "name": "ZHD_C_Comment",
+      "kind": "projection",
+      "root": false,
+      "source": "ZHD_R_Comment",
+      "sqlView": "zhd_c_comment",
+      "fields": [
+        {
+          "name": "TicketID",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Ticket"
+            },
+            "ui": {
+              "facet": [
+                {
+                  "id": "Comment",
+                  "purpose": "#STANDARD",
+                  "type": "#IDENTIFICATION_REFERENCE",
+                  "label": "Comment",
+                  "position": 10
+                }
+              ],
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 7,
+            "column": 7
+          },
+          "baseField": "TicketID"
+        },
+        {
+          "name": "CommentNo",
+          "type": {
+            "kind": "numc",
+            "length": 4
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Comment"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 10,
+                  "importance": "#LOW"
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 8,
+            "column": 7
+          },
+          "baseField": "CommentNo"
+        },
+        {
+          "name": "CommentText",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Comment"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 20,
+                  "importance": "#HIGH"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 10
+                }
+              ],
+              "multilinetext": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 9,
+            "column": 7
+          },
+          "baseField": "CommentText"
+        },
+        {
+          "name": "CreatedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Written By"
+            },
+            "semantics": {
+              "user": {
+                "createdby": true
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 30,
+                  "importance": "#HIGH"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 20
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 10,
+            "column": 7
+          },
+          "semantics": "createdBy",
+          "baseField": "CreatedBy"
+        },
+        {
+          "name": "CreatedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Written At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "createdat": true
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 40,
+                  "importance": "#MEDIUM"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 30
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 11,
+            "column": 7
+          },
+          "semantics": "createdAt",
+          "baseField": "CreatedAt"
+        },
+        {
+          "name": "LocalLastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Local Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "localinstancelastchangedat": true
+              }
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 12,
+            "column": 7
+          },
+          "semantics": "localInstanceLastChangedAt",
+          "baseField": "LocalLastChangedAt"
+        }
+      ],
+      "associations": [
+        {
+          "name": "_Ticket",
+          "target": "ZHD_C_Ticket",
+          "kind": "toParent",
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "on": [
+            {
+              "source": "TicketID",
+              "target": "TicketID"
+            }
+          ],
+          "baseAssociation": "_Ticket",
+          "src": {
+            "file": "src/zhd_c_comment.ddls.asddls",
+            "line": 14,
+            "column": 7
+          }
+        }
+      ],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#CHECK"
+        },
+        "endusertext": {
+          "label": "Comment of a helpdesk ticket"
+        },
+        "metadata": {
+          "allowextensions": true
+        },
+        "ui": {
+          "headerinfo": {
+            "typename": "Comment",
+            "typenameplural": "Comments",
+            "title": {
+              "type": "#STANDARD",
+              "value": "CreatedBy"
+            },
+            "description": {
+              "type": "#STANDARD",
+              "value": "CommentText"
+            }
+          },
+          "presentationvariant": [
+            {
+              "sortorder": [
+                {
+                  "by": "CommentNo",
+                  "direction": "#ASC"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "src": {
+        "file": "src/zhd_c_comment.ddls.asddls",
+        "line": 4,
+        "column": 20
+      }
+    },
+    {
+      "name": "ZHD_C_Ticket",
+      "kind": "projection",
+      "root": true,
+      "source": "ZHD_R_Ticket",
+      "sqlView": "zhd_c_ticket",
+      "fields": [
+        {
+          "name": "TicketID",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Ticket"
+            },
+            "search": {
+              "defaultsearchelement": true
+            },
+            "ui": {
+              "facet": [
+                {
+                  "id": "Status",
+                  "purpose": "#HEADER",
+                  "type": "#DATAPOINT_REFERENCE",
+                  "targetqualifier": "Status",
+                  "position": 10
+                },
+                {
+                  "id": "Priority",
+                  "purpose": "#HEADER",
+                  "type": "#DATAPOINT_REFERENCE",
+                  "targetqualifier": "Priority",
+                  "position": 20
+                },
+                {
+                  "id": "Ticket",
+                  "purpose": "#STANDARD",
+                  "type": "#IDENTIFICATION_REFERENCE",
+                  "label": "Ticket",
+                  "position": 10
+                },
+                {
+                  "id": "Handling",
+                  "purpose": "#STANDARD",
+                  "type": "#FIELDGROUP_REFERENCE",
+                  "targetqualifier": "Handling",
+                  "label": "Handling",
+                  "position": 20
+                },
+                {
+                  "id": "Comment",
+                  "purpose": "#STANDARD",
+                  "type": "#LINEITEM_REFERENCE",
+                  "label": "Comments",
+                  "position": 30,
+                  "targetelement": "_Comment"
+                }
+              ],
+              "lineitem": [
+                {
+                  "position": 10,
+                  "importance": "#HIGH"
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 10
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 10,
+            "column": 7
+          },
+          "baseField": "TicketID"
+        },
+        {
+          "name": "Title",
+          "type": {
+            "kind": "char",
+            "length": 80
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Title"
+            },
+            "search": {
+              "defaultsearchelement": true
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 20,
+                  "importance": "#HIGH"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 10
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 12,
+            "column": 7
+          },
+          "baseField": "Title"
+        },
+        {
+          "name": "Description",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Description"
+            },
+            "search": {
+              "defaultsearchelement": true
+            },
+            "ui": {
+              "identification": [
+                {
+                  "position": 20
+                }
+              ],
+              "multilinetext": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 14,
+            "column": 7
+          },
+          "baseField": "Description"
+        },
+        {
+          "name": "Category",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Category"
+            },
+            "consumption": {
+              "valuehelpdefinition": [
+                {
+                  "entity": {
+                    "name": "ZHD_I_Category",
+                    "element": "Category"
+                  },
+                  "useforvalidation": true
+                }
+              ]
+            },
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "CategoryName"
+                ]
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 30,
+                  "importance": "#MEDIUM"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 30
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 20
+                }
+              ],
+              "textarrangement": "#TEXT_ONLY"
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 17,
+            "column": 7
+          },
+          "baseField": "Category"
+        },
+        {
+          "name": "CategoryName",
+          "type": {
+            "kind": "char",
+            "length": 40
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Category"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 18,
+            "column": 7
+          },
+          "baseField": "CategoryName"
+        },
+        {
+          "name": "Priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            },
+            "consumption": {
+              "valuehelpdefinition": [
+                {
+                  "entity": {
+                    "name": "ZHD_I_Priority",
+                    "element": "Priority"
+                  },
+                  "useforvalidation": true
+                }
+              ]
+            },
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "PriorityName"
+                ]
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 40,
+                  "importance": "#HIGH",
+                  "criticality": "PriorityCriticality"
+                }
+              ],
+              "identification": [
+                {
+                  "position": 40,
+                  "criticality": "PriorityCriticality"
+                }
+              ],
+              "datapoint": {
+                "qualifier": "Priority",
+                "title": "Priority",
+                "criticality": "PriorityCriticality"
+              },
+              "selectionfield": [
+                {
+                  "position": 30
+                }
+              ],
+              "textarrangement": "#TEXT_ONLY"
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 21,
+            "column": 7
+          },
+          "baseField": "Priority"
+        },
+        {
+          "name": "PriorityName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 22,
+            "column": 7
+          },
+          "baseField": "PriorityName"
+        },
+        {
+          "name": "PriorityCriticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 23,
+            "column": 7
+          },
+          "baseField": "PriorityCriticality"
+        },
+        {
+          "name": "Status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            },
+            "consumption": {
+              "valuehelpdefinition": [
+                {
+                  "entity": {
+                    "name": "ZHD_I_Status",
+                    "element": "Status"
+                  }
+                }
+              ]
+            },
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "StatusName"
+                ]
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 50,
+                  "importance": "#HIGH",
+                  "criticality": "StatusCriticality"
+                },
+                {
+                  "type": "#FOR_ACTION",
+                  "dataaction": "takeOver",
+                  "label": "Take Over"
+                }
+              ],
+              "identification": [
+                {
+                  "type": "#FOR_ACTION",
+                  "dataaction": "takeOver",
+                  "label": "Take Over",
+                  "position": 10
+                },
+                {
+                  "type": "#FOR_ACTION",
+                  "dataaction": "resolve",
+                  "label": "Resolve",
+                  "position": 20
+                },
+                {
+                  "type": "#FOR_ACTION",
+                  "dataaction": "reopen",
+                  "label": "Reopen",
+                  "position": 30
+                },
+                {
+                  "type": "#FOR_ACTION",
+                  "dataaction": "close",
+                  "label": "Close",
+                  "position": 40
+                }
+              ],
+              "datapoint": {
+                "qualifier": "Status",
+                "title": "Status",
+                "criticality": "StatusCriticality"
+              },
+              "selectionfield": [
+                {
+                  "position": 40
+                }
+              ],
+              "textarrangement": "#TEXT_ONLY"
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 26,
+            "column": 7
+          },
+          "baseField": "Status"
+        },
+        {
+          "name": "StatusName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 27,
+            "column": 7
+          },
+          "baseField": "StatusName"
+        },
+        {
+          "name": "StatusCriticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 28,
+            "column": 7
+          },
+          "baseField": "StatusCriticality"
+        },
+        {
+          "name": "Team",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Team"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 60,
+                  "importance": "#MEDIUM"
+                }
+              ],
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 10
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 50
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 29,
+            "column": 7
+          },
+          "baseField": "Team"
+        },
+        {
+          "name": "AssignedTo",
+          "type": {
+            "kind": "char",
+            "length": 12
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Assigned To"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 70,
+                  "importance": "#MEDIUM"
+                }
+              ],
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 20
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 60
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 30,
+            "column": 7
+          },
+          "baseField": "AssignedTo"
+        },
+        {
+          "name": "Resolution",
+          "type": {
+            "kind": "char",
+            "length": 255
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Resolution"
+            },
+            "ui": {
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 30
+                }
+              ],
+              "multilinetext": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 31,
+            "column": 7
+          },
+          "baseField": "Resolution"
+        },
+        {
+          "name": "CreatedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Created By"
+            },
+            "semantics": {
+              "user": {
+                "createdby": true
+              }
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 80,
+                  "importance": "#LOW"
+                }
+              ],
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 40
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 32,
+            "column": 7
+          },
+          "semantics": "createdBy",
+          "baseField": "CreatedBy"
+        },
+        {
+          "name": "CreatedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Created At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "createdat": true
+              }
+            },
+            "ui": {
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 50
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 33,
+            "column": 7
+          },
+          "semantics": "createdAt",
+          "baseField": "CreatedAt"
+        },
+        {
+          "name": "LastChangedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_LASTCHANGE_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Changed By"
+            },
+            "semantics": {
+              "user": {
+                "lastchangedby": true
+              }
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 34,
+            "column": 7
+          },
+          "semantics": "lastChangedBy",
+          "baseField": "LastChangedBy"
+        },
+        {
+          "name": "LastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "lastchangedat": true
+              }
+            },
+            "ui": {
+              "fieldgroup": [
+                {
+                  "qualifier": "Handling",
+                  "position": 60
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 35,
+            "column": 7
+          },
+          "semantics": "lastChangedAt",
+          "baseField": "LastChangedAt"
+        },
+        {
+          "name": "LocalLastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Local Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "localinstancelastchangedat": true
+              }
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 36,
+            "column": 7
+          },
+          "semantics": "localInstanceLastChangedAt",
+          "baseField": "LocalLastChangedAt"
+        }
+      ],
+      "associations": [
+        {
+          "name": "_Comment",
+          "target": "ZHD_C_Comment",
+          "kind": "composition",
+          "cardinality": {
+            "min": 0,
+            "max": "*"
+          },
+          "on": [
+            {
+              "source": "TicketID",
+              "target": "TicketID"
+            }
+          ],
+          "baseAssociation": "_Comment",
+          "src": {
+            "file": "src/zhd_c_ticket.ddls.asddls",
+            "line": 38,
+            "column": 7
+          }
+        }
+      ],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#CHECK"
+        },
+        "endusertext": {
+          "label": "Helpdesk ticket"
+        },
+        "metadata": {
+          "allowextensions": true
+        },
+        "search": {
+          "searchable": true
+        },
+        "ui": {
+          "headerinfo": {
+            "typename": "Ticket",
+            "typenameplural": "Tickets",
+            "title": {
+              "type": "#STANDARD",
+              "value": "Title"
+            },
+            "description": {
+              "type": "#STANDARD",
+              "value": "TicketID"
+            }
+          },
+          "presentationvariant": [
+            {
+              "sortorder": [
+                {
+                  "by": "TicketID",
+                  "direction": "#DESC"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "src": {
+        "file": "src/zhd_c_ticket.ddls.asddls",
+        "line": 5,
+        "column": 25
+      },
+      "providerContract": "transactional_query"
+    },
+    {
+      "name": "ZHD_C_TicketStats",
+      "kind": "view",
+      "root": false,
+      "source": "zhd_ticket",
+      "sqlView": "zhd_c_ticketstats",
+      "fields": [
+        {
+          "name": "Status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticketstats.ddls.asddls",
+            "line": 10,
+            "column": 7
+          },
+          "column": "status"
+        },
+        {
+          "name": "Priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            },
+            "ui": {
+              "hidden": true
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticketstats.ddls.asddls",
+            "line": 12,
+            "column": 7
+          },
+          "column": "priority"
+        },
+        {
+          "name": "StatusName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 10,
+                  "importance": "#HIGH"
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 10
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticketstats.ddls.asddls",
+            "line": 14,
+            "column": 7
+          },
+          "expression": {
+            "kind": "column",
+            "name": "status_name",
+            "type": {
+              "kind": "char",
+              "length": 20
+            },
+            "source": "zhd_status"
+          }
+        },
+        {
+          "name": "PriorityName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 20,
+                  "importance": "#HIGH"
+                }
+              ],
+              "selectionfield": [
+                {
+                  "position": 20
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticketstats.ddls.asddls",
+            "line": 16,
+            "column": 7
+          },
+          "expression": {
+            "kind": "column",
+            "name": "priority_name",
+            "type": {
+              "kind": "char",
+              "length": 20
+            },
+            "source": "zhd_priority"
+          }
+        },
+        {
+          "name": "TicketCount",
+          "type": {
+            "kind": "int4"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Tickets"
+            },
+            "ui": {
+              "lineitem": [
+                {
+                  "position": 30,
+                  "importance": "#HIGH"
+                }
+              ]
+            }
+          },
+          "src": {
+            "file": "src/zhd_c_ticketstats.ddls.asddls",
+            "line": 18,
+            "column": 7
+          },
+          "expression": {
+            "kind": "aggregate",
+            "fn": "count",
+            "distinct": false,
+            "type": {
+              "kind": "int4"
+            }
+          }
+        }
+      ],
+      "associations": [],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#NOT_REQUIRED"
+        },
+        "endusertext": {
+          "label": "Tickets by status and priority"
+        },
+        "metadata": {
+          "allowextensions": true
+        },
+        "ui": {
+          "headerinfo": {
+            "typename": "Statistic",
+            "typenameplural": "Tickets by Status and Priority",
+            "title": {
+              "type": "#STANDARD",
+              "value": "StatusName"
+            }
+          },
+          "chart": [
+            {
+              "qualifier": "ByStatus",
+              "title": "Tickets by status",
+              "charttype": "#COLUMN",
+              "dimensions": [
+                "StatusName"
+              ],
+              "measures": [
+                "TicketCount"
+              ]
+            }
+          ],
+          "presentationvariant": [
+            {
+              "sortorder": [
+                {
+                  "by": "Status",
+                  "direction": "#ASC"
+                }
+              ],
+              "visualizations": [
+                {
+                  "type": "#AS_CHART",
+                  "qualifier": "ByStatus"
+                },
+                {
+                  "type": "#AS_LINEITEM"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "src": {
+        "file": "src/zhd_c_ticketstats.ddls.asddls",
+        "line": 4,
+        "column": 20
+      },
+      "joins": {
+        "alias": "zhd_ticket",
+        "sources": [
+          {
+            "kind": "inner",
+            "alias": "zhd_status",
+            "table": "zhd_status",
+            "on": {
+              "kind": "compare",
+              "operator": "=",
+              "left": {
+                "kind": "column",
+                "name": "status",
+                "type": {
+                  "kind": "char",
+                  "length": 1
+                },
+                "source": "zhd_status"
+              },
+              "right": {
+                "kind": "column",
+                "name": "status",
+                "type": {
+                  "kind": "char",
+                  "length": 1
+                }
+              }
+            }
+          },
+          {
+            "kind": "inner",
+            "alias": "zhd_priority",
+            "table": "zhd_priority",
+            "on": {
+              "kind": "compare",
+              "operator": "=",
+              "left": {
+                "kind": "column",
+                "name": "priority",
+                "type": {
+                  "kind": "char",
+                  "length": 1
+                },
+                "source": "zhd_priority"
+              },
+              "right": {
+                "kind": "column",
+                "name": "priority",
+                "type": {
+                  "kind": "char",
+                  "length": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "groupBy": [
+        {
+          "kind": "column",
+          "name": "status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          }
+        },
+        {
+          "kind": "column",
+          "name": "priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          }
+        },
+        {
+          "kind": "column",
+          "name": "status_name",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "source": "zhd_status"
+        },
+        {
+          "kind": "column",
+          "name": "priority_name",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "source": "zhd_priority"
+        }
+      ]
+    },
+    {
+      "name": "ZHD_I_Category",
+      "kind": "view",
+      "root": false,
+      "source": "zhd_category",
+      "sqlView": "zhd_i_category",
+      "fields": [
+        {
+          "name": "Category",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": true,
+          "annotations": {
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "CategoryName"
+                ]
+              }
+            },
+            "endusertext": {
+              "label": "Category"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_category.ddls.asddls",
+            "line": 9,
+            "column": 7
+          },
+          "column": "category"
+        },
+        {
+          "name": "CategoryName",
+          "type": {
+            "kind": "char",
+            "length": 40
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Category"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_category.ddls.asddls",
+            "line": 11,
+            "column": 7
+          },
+          "column": "category_name"
+        },
+        {
+          "name": "Team",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Team"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_category.ddls.asddls",
+            "line": 13,
+            "column": 7
+          },
+          "column": "team"
+        }
+      ],
+      "associations": [],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#NOT_REQUIRED"
+        },
+        "endusertext": {
+          "label": "Ticket category"
+        },
+        "objectmodel": {
+          "resultset": {
+            "sizecategory": "#XS"
+          }
+        }
+      },
+      "src": {
+        "file": "src/zhd_i_category.ddls.asddls",
+        "line": 4,
+        "column": 20
+      }
+    },
+    {
+      "name": "ZHD_I_Priority",
+      "kind": "view",
+      "root": false,
+      "source": "zhd_priority",
+      "sqlView": "zhd_i_priority",
+      "fields": [
+        {
+          "name": "Priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "annotations": {
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "PriorityName"
+                ]
+              }
+            },
+            "endusertext": {
+              "label": "Priority"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_priority.ddls.asddls",
+            "line": 9,
+            "column": 7
+          },
+          "column": "priority"
+        },
+        {
+          "name": "PriorityName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_priority.ddls.asddls",
+            "line": 11,
+            "column": 7
+          },
+          "column": "priority_name"
+        },
+        {
+          "name": "Criticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_priority.ddls.asddls",
+            "line": 13,
+            "column": 7
+          },
+          "column": "criticality"
+        }
+      ],
+      "associations": [],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#NOT_REQUIRED"
+        },
+        "endusertext": {
+          "label": "Ticket priority"
+        },
+        "objectmodel": {
+          "resultset": {
+            "sizecategory": "#XS"
+          }
+        }
+      },
+      "src": {
+        "file": "src/zhd_i_priority.ddls.asddls",
+        "line": 4,
+        "column": 20
+      }
+    },
+    {
+      "name": "ZHD_I_Status",
+      "kind": "view",
+      "root": false,
+      "source": "zhd_status",
+      "sqlView": "zhd_i_status",
+      "fields": [
+        {
+          "name": "Status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": true,
+          "annotations": {
+            "objectmodel": {
+              "text": {
+                "element": [
+                  "StatusName"
+                ]
+              }
+            },
+            "endusertext": {
+              "label": "Status"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_status.ddls.asddls",
+            "line": 9,
+            "column": 7
+          },
+          "column": "status"
+        },
+        {
+          "name": "StatusName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_status.ddls.asddls",
+            "line": 11,
+            "column": 7
+          },
+          "column": "status_name"
+        },
+        {
+          "name": "Criticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            }
+          },
+          "src": {
+            "file": "src/zhd_i_status.ddls.asddls",
+            "line": 13,
+            "column": 7
+          },
+          "column": "criticality"
+        }
+      ],
+      "associations": [],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#NOT_REQUIRED"
+        },
+        "endusertext": {
+          "label": "Ticket status"
+        },
+        "objectmodel": {
+          "resultset": {
+            "sizecategory": "#XS"
+          }
+        }
+      },
+      "src": {
+        "file": "src/zhd_i_status.ddls.asddls",
+        "line": 4,
+        "column": 20
+      }
+    },
+    {
+      "name": "ZHD_R_Comment",
+      "kind": "view",
+      "root": false,
+      "source": "zhd_comment",
+      "sqlView": "zhd_r_comment",
+      "fields": [
+        {
+          "name": "TicketID",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Ticket"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 8,
+            "column": 7
+          },
+          "column": "ticket_id"
+        },
+        {
+          "name": "CommentNo",
+          "type": {
+            "kind": "numc",
+            "length": 4
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Comment"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 10,
+            "column": 7
+          },
+          "column": "comment_no"
+        },
+        {
+          "name": "CommentText",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Comment"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 12,
+            "column": 7
+          },
+          "column": "comment_text"
+        },
+        {
+          "name": "CreatedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Written By"
+            },
+            "semantics": {
+              "user": {
+                "createdby": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 15,
+            "column": 7
+          },
+          "semantics": "createdBy",
+          "column": "created_by"
+        },
+        {
+          "name": "CreatedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Written At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "createdat": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 18,
+            "column": 7
+          },
+          "semantics": "createdAt",
+          "column": "created_at"
+        },
+        {
+          "name": "LocalLastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Local Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "localinstancelastchangedat": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 21,
+            "column": 7
+          },
+          "semantics": "localInstanceLastChangedAt",
+          "column": "local_last_changed_at"
+        }
+      ],
+      "associations": [
+        {
+          "name": "_Ticket",
+          "target": "ZHD_R_Ticket",
+          "kind": "toParent",
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "on": [
+            {
+              "source": "TicketID",
+              "target": "TicketID"
+            }
+          ],
+          "src": {
+            "file": "src/zhd_r_comment.ddls.asddls",
+            "line": 5,
+            "column": 3
+          }
+        }
+      ],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#CHECK"
+        },
+        "endusertext": {
+          "label": "Comment of a helpdesk ticket"
+        }
+      },
+      "src": {
+        "file": "src/zhd_r_comment.ddls.asddls",
+        "line": 3,
+        "column": 20
+      }
+    },
+    {
+      "name": "ZHD_R_Ticket",
+      "kind": "view",
+      "root": true,
+      "source": "zhd_ticket",
+      "sqlView": "zhd_r_ticket",
+      "fields": [
+        {
+          "name": "TicketID",
+          "type": {
+            "kind": "numc",
+            "length": 8
+          },
+          "key": true,
+          "annotations": {
+            "endusertext": {
+              "label": "Ticket"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 11,
+            "column": 7
+          },
+          "column": "ticket_id"
+        },
+        {
+          "name": "Title",
+          "type": {
+            "kind": "char",
+            "length": 80
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Title"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 13,
+            "column": 7
+          },
+          "column": "title"
+        },
+        {
+          "name": "Description",
+          "type": {
+            "kind": "char",
+            "length": 1000
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Description"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 15,
+            "column": 7
+          },
+          "column": "description"
+        },
+        {
+          "name": "Category",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Category"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 17,
+            "column": 7
+          },
+          "column": "category"
+        },
+        {
+          "name": "CategoryName",
+          "type": {
+            "kind": "char",
+            "length": 40
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Category"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 18,
+            "column": 7
+          },
+          "expression": {
+            "kind": "path",
+            "from": "self",
+            "associations": [
+              "_Category"
+            ],
+            "element": "CategoryName",
+            "type": {
+              "kind": "char",
+              "length": 40
+            }
+          }
+        },
+        {
+          "name": "Priority",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 20,
+            "column": 7
+          },
+          "column": "priority"
+        },
+        {
+          "name": "PriorityName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Priority"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 21,
+            "column": 7
+          },
+          "expression": {
+            "kind": "path",
+            "from": "self",
+            "associations": [
+              "_Priority"
+            ],
+            "element": "PriorityName",
+            "type": {
+              "kind": "char",
+              "length": 20
+            }
+          }
+        },
+        {
+          "name": "PriorityCriticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 22,
+            "column": 7
+          },
+          "expression": {
+            "kind": "path",
+            "from": "self",
+            "associations": [
+              "_Priority"
+            ],
+            "element": "Criticality",
+            "type": {
+              "kind": "int1",
+              "length": 3
+            }
+          }
+        },
+        {
+          "name": "Status",
+          "type": {
+            "kind": "char",
+            "length": 1
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 24,
+            "column": 7
+          },
+          "column": "status"
+        },
+        {
+          "name": "StatusName",
+          "type": {
+            "kind": "char",
+            "length": 20
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Status"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 25,
+            "column": 7
+          },
+          "expression": {
+            "kind": "path",
+            "from": "self",
+            "associations": [
+              "_Status"
+            ],
+            "element": "StatusName",
+            "type": {
+              "kind": "char",
+              "length": 20
+            }
+          }
+        },
+        {
+          "name": "StatusCriticality",
+          "type": {
+            "kind": "int1",
+            "length": 3
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Criticality"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 26,
+            "column": 7
+          },
+          "expression": {
+            "kind": "path",
+            "from": "self",
+            "associations": [
+              "_Status"
+            ],
+            "element": "Criticality",
+            "type": {
+              "kind": "int1",
+              "length": 3
+            }
+          }
+        },
+        {
+          "name": "Team",
+          "type": {
+            "kind": "char",
+            "length": 10
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Team"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 28,
+            "column": 7
+          },
+          "column": "team"
+        },
+        {
+          "name": "AssignedTo",
+          "type": {
+            "kind": "char",
+            "length": 12
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Assigned To"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 30,
+            "column": 7
+          },
+          "column": "assigned_to"
+        },
+        {
+          "name": "Resolution",
+          "type": {
+            "kind": "char",
+            "length": 255
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Resolution"
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 32,
+            "column": 7
+          },
+          "column": "resolution"
+        },
+        {
+          "name": "CreatedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_CREATION_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Created By"
+            },
+            "semantics": {
+              "user": {
+                "createdby": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 35,
+            "column": 7
+          },
+          "semantics": "createdBy",
+          "column": "created_by"
+        },
+        {
+          "name": "CreatedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_CREATION_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Created At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "createdat": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 38,
+            "column": 7
+          },
+          "semantics": "createdAt",
+          "column": "created_at"
+        },
+        {
+          "name": "LastChangedBy",
+          "type": {
+            "kind": "char",
+            "length": 12,
+            "dataElement": "ABP_LASTCHANGE_USER"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Changed By"
+            },
+            "semantics": {
+              "user": {
+                "lastchangedby": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 41,
+            "column": 7
+          },
+          "semantics": "lastChangedBy",
+          "column": "last_changed_by"
+        },
+        {
+          "name": "LastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "lastchangedat": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 44,
+            "column": 7
+          },
+          "semantics": "lastChangedAt",
+          "column": "last_changed_at"
+        },
+        {
+          "name": "LocalLastChangedAt",
+          "type": {
+            "kind": "timestampl",
+            "length": 21,
+            "decimals": 7,
+            "dataElement": "ABP_LOCINST_LASTCHANGE_TSTMPL"
+          },
+          "key": false,
+          "annotations": {
+            "endusertext": {
+              "label": "Local Changed At"
+            },
+            "semantics": {
+              "systemdatetime": {
+                "localinstancelastchangedat": true
+              }
+            }
+          },
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 47,
+            "column": 7
+          },
+          "semantics": "localInstanceLastChangedAt",
+          "column": "local_last_changed_at"
+        }
+      ],
+      "associations": [
+        {
+          "name": "_Comment",
+          "target": "ZHD_R_Comment",
+          "kind": "composition",
+          "cardinality": {
+            "min": 0,
+            "max": "*"
+          },
+          "on": [
+            {
+              "source": "TicketID",
+              "target": "TicketID"
+            }
+          ],
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 5,
+            "column": 3
+          }
+        },
+        {
+          "name": "_Category",
+          "target": "ZHD_I_Category",
+          "kind": "association",
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "on": [
+            {
+              "source": "Category",
+              "target": "Category"
+            }
+          ],
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 6,
+            "column": 3
+          }
+        },
+        {
+          "name": "_Priority",
+          "target": "ZHD_I_Priority",
+          "kind": "association",
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "on": [
+            {
+              "source": "Priority",
+              "target": "Priority"
+            }
+          ],
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 7,
+            "column": 3
+          }
+        },
+        {
+          "name": "_Status",
+          "target": "ZHD_I_Status",
+          "kind": "association",
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "on": [
+            {
+              "source": "Status",
+              "target": "Status"
+            }
+          ],
+          "src": {
+            "file": "src/zhd_r_ticket.ddls.asddls",
+            "line": 8,
+            "column": 3
+          }
+        }
+      ],
+      "annotations": {
+        "accesscontrol": {
+          "authorizationcheck": "#CHECK"
+        },
+        "endusertext": {
+          "label": "Helpdesk ticket"
+        }
+      },
+      "src": {
+        "file": "src/zhd_r_ticket.ddls.asddls",
+        "line": 3,
+        "column": 25
+      }
+    }
+  ],
+  "behaviors": [
+    {
+      "name": "ZHD_C_TICKET",
+      "implementationType": "projection",
+      "privilegedMode": false,
+      "entities": [
+        {
+          "entity": "ZHD_C_Ticket",
+          "alias": "Ticket",
+          "root": true,
+          "earlyNumbering": false,
+          "operations": [
+            {
+              "kind": "create",
+              "internal": false,
+              "precheck": false,
+              "use": true
+            },
+            {
+              "kind": "update",
+              "internal": false,
+              "precheck": false,
+              "use": true
+            },
+            {
+              "kind": "delete",
+              "internal": false,
+              "precheck": false,
+              "use": true
+            }
+          ],
+          "associations": [
+            {
+              "name": "_Comment",
+              "create": true,
+              "createInternal": false,
+              "createPrecheck": false,
+              "internal": false,
+              "use": true
+            }
+          ],
+          "fieldCharacteristics": {},
+          "determinations": [],
+          "validations": [],
+          "actions": [
+            {
+              "name": "takeOver",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "use": true,
+              "src": {
+                "file": "src/zhd_c_ticket.bdef.asbdef",
+                "line": 11,
+                "column": 3
+              }
+            },
+            {
+              "name": "resolve",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "use": true,
+              "src": {
+                "file": "src/zhd_c_ticket.bdef.asbdef",
+                "line": 12,
+                "column": 3
+              }
+            },
+            {
+              "name": "reopen",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "use": true,
+              "src": {
+                "file": "src/zhd_c_ticket.bdef.asbdef",
+                "line": 13,
+                "column": 3
+              }
+            },
+            {
+              "name": "close",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "use": true,
+              "src": {
+                "file": "src/zhd_c_ticket.bdef.asbdef",
+                "line": 14,
+                "column": 3
+              }
+            }
+          ],
+          "sideEffects": [],
+          "useEtag": true,
+          "precheckHandlers": {},
+          "src": {
+            "file": "src/zhd_c_ticket.bdef.asbdef",
+            "line": 4,
+            "column": 1
+          }
+        },
+        {
+          "entity": "ZHD_C_Comment",
+          "alias": "Comment",
+          "root": false,
+          "earlyNumbering": false,
+          "operations": [],
+          "associations": [
+            {
+              "name": "_Ticket",
+              "create": false,
+              "createInternal": false,
+              "createPrecheck": false,
+              "internal": false,
+              "use": true
+            }
+          ],
+          "fieldCharacteristics": {},
+          "determinations": [],
+          "validations": [],
+          "actions": [],
+          "sideEffects": [],
+          "useEtag": true,
+          "precheckHandlers": {},
+          "src": {
+            "file": "src/zhd_c_ticket.bdef.asbdef",
+            "line": 19,
+            "column": 1
+          }
+        }
+      ],
+      "src": {
+        "file": "src/zhd_c_ticket.bdef.asbdef",
+        "line": 1,
+        "column": 1
+      },
+      "strict": 2
+    },
+    {
+      "name": "ZHD_R_TICKET",
+      "implementationType": "managed",
+      "privilegedMode": false,
+      "entities": [
+        {
+          "entity": "ZHD_R_Ticket",
+          "alias": "Ticket",
+          "root": true,
+          "earlyNumbering": false,
+          "operations": [
+            {
+              "kind": "create",
+              "internal": false,
+              "precheck": false
+            },
+            {
+              "kind": "update",
+              "internal": false,
+              "precheck": false,
+              "features": "instance"
+            },
+            {
+              "kind": "delete",
+              "internal": false,
+              "precheck": false
+            }
+          ],
+          "associations": [
+            {
+              "name": "_Comment",
+              "create": true,
+              "createInternal": false,
+              "createPrecheck": false,
+              "internal": false,
+              "createFeatures": "instance"
+            }
+          ],
+          "fieldCharacteristics": {
+            "TicketID": [
+              "readonly"
+            ],
+            "Status": [
+              "readonly"
+            ],
+            "Team": [
+              "readonly"
+            ],
+            "AssignedTo": [
+              "readonly"
+            ],
+            "Resolution": [
+              "readonly"
+            ],
+            "CreatedBy": [
+              "readonly"
+            ],
+            "CreatedAt": [
+              "readonly"
+            ],
+            "LastChangedBy": [
+              "readonly"
+            ],
+            "LastChangedAt": [
+              "readonly"
+            ],
+            "LocalLastChangedAt": [
+              "readonly"
+            ],
+            "Title": [
+              "mandatory"
+            ],
+            "Category": [
+              "mandatory"
+            ],
+            "Priority": [
+              "mandatory"
+            ]
+          },
+          "determinations": [
+            {
+              "name": "setDefaults",
+              "on": "modify",
+              "internal": false,
+              "triggers": {
+                "create": true,
+                "update": false,
+                "delete": false,
+                "fields": []
+              },
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 25,
+                "column": 3
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "setdefaults",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys"
+                }
+              }
+            },
+            {
+              "name": "setTeam",
+              "on": "modify",
+              "internal": false,
+              "triggers": {
+                "create": true,
+                "update": false,
+                "delete": false,
+                "fields": [
+                  "Category"
+                ]
+              },
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 26,
+                "column": 3
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "setteam",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys"
+                }
+              }
+            }
+          ],
+          "validations": [
+            {
+              "name": "validateCategory",
+              "triggers": {
+                "create": true,
+                "update": false,
+                "delete": false,
+                "fields": [
+                  "Category"
+                ]
+              },
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 28,
+                "column": 3
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "validatecategory",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys"
+                }
+              }
+            },
+            {
+              "name": "validatePriority",
+              "triggers": {
+                "create": true,
+                "update": false,
+                "delete": false,
+                "fields": [
+                  "Priority"
+                ]
+              },
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 29,
+                "column": 3
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "validatepriority",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys"
+                }
+              }
+            }
+          ],
+          "actions": [
+            {
+              "name": "takeOver",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 20,
+                "column": 3
+              },
+              "features": "instance",
+              "result": {
+                "cardinality": {
+                  "min": 1,
+                  "max": 1
+                },
+                "entity": "$self",
+                "selective": false
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "takeover",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys",
+                  "result": "result",
+                  "mapped": "mapped"
+                }
+              }
+            },
+            {
+              "name": "resolve",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 21,
+                "column": 3
+              },
+              "features": "instance",
+              "parameter": "ZHD_A_Resolve",
+              "result": {
+                "cardinality": {
+                  "min": 1,
+                  "max": 1
+                },
+                "entity": "$self",
+                "selective": false
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "resolve",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys",
+                  "result": "result",
+                  "mapped": "mapped"
+                }
+              }
+            },
+            {
+              "name": "reopen",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 22,
+                "column": 3
+              },
+              "features": "instance",
+              "result": {
+                "cardinality": {
+                  "min": 1,
+                  "max": 1
+                },
+                "entity": "$self",
+                "selective": false
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "reopen",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys",
+                  "result": "result",
+                  "mapped": "mapped"
+                }
+              }
+            },
+            {
+              "name": "close",
+              "kind": "action",
+              "static": false,
+              "factory": false,
+              "internal": false,
+              "precheck": false,
+              "src": {
+                "file": "src/zhd_r_ticket.bdef.asbdef",
+                "line": 23,
+                "column": 3
+              },
+              "features": "instance",
+              "result": {
+                "cardinality": {
+                  "min": 1,
+                  "max": 1
+                },
+                "entity": "$self",
+                "selective": false
+              },
+              "handler": {
+                "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+                "className": "LHC_TICKET",
+                "method": "close",
+                "params": {
+                  "failed": "failed",
+                  "reported": "reported",
+                  "keys": "keys",
+                  "result": "result",
+                  "mapped": "mapped"
+                }
+              }
+            }
+          ],
+          "sideEffects": [],
+          "useEtag": false,
+          "precheckHandlers": {},
+          "src": {
+            "file": "src/zhd_r_ticket.bdef.asbdef",
+            "line": 4,
+            "column": 1
+          },
+          "persistentTable": "zhd_ticket",
+          "lateNumbering": {
+            "inPlace": false
+          },
+          "lock": {
+            "kind": "master"
+          },
+          "authorization": {
+            "kind": "master",
+            "global": true,
+            "instance": true
+          },
+          "etag": {
+            "kind": "master",
+            "field": "LocalLastChangedAt"
+          },
+          "mapping": {
+            "table": "zhd_ticket",
+            "corresponding": true,
+            "fields": {
+              "TicketID": "ticket_id",
+              "Title": "title",
+              "Description": "description",
+              "Category": "category",
+              "Priority": "priority",
+              "Status": "status",
+              "Team": "team",
+              "AssignedTo": "assigned_to",
+              "Resolution": "resolution",
+              "CreatedBy": "created_by",
+              "CreatedAt": "created_at",
+              "LastChangedBy": "last_changed_by",
+              "LastChangedAt": "last_changed_at",
+              "LocalLastChangedAt": "local_last_changed_at"
+            }
+          },
+          "instanceFeaturesHandler": {
+            "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+            "className": "LHC_TICKET",
+            "method": "get_instance_features",
+            "params": {
+              "failed": "failed",
+              "reported": "reported",
+              "keys": "keys",
+              "requested": "requested_features",
+              "result": "result"
+            }
+          },
+          "globalAuthorizationHandler": {
+            "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+            "className": "LHC_TICKET",
+            "method": "get_global_authorizations",
+            "params": {
+              "failed": "failed",
+              "reported": "reported",
+              "requested": "requested_authorizations",
+              "result": "result"
+            }
+          },
+          "instanceAuthorizationHandler": {
+            "classKey": "CLAS-ZBP_HD_R_TICKET-LHC_TICKET",
+            "className": "LHC_TICKET",
+            "method": "get_instance_authorizations",
+            "params": {
+              "failed": "failed",
+              "reported": "reported",
+              "keys": "keys",
+              "requested": "requested_authorizations",
+              "result": "result"
+            }
+          }
+        },
+        {
+          "entity": "ZHD_R_Comment",
+          "alias": "Comment",
+          "root": false,
+          "earlyNumbering": false,
+          "operations": [],
+          "associations": [
+            {
+              "name": "_Ticket",
+              "create": false,
+              "createInternal": false,
+              "createPrecheck": false,
+              "internal": false
+            }
+          ],
+          "fieldCharacteristics": {
+            "TicketID": [
+              "readonly"
+            ],
+            "CommentNo": [
+              "readonly"
+            ],
+            "CreatedBy": [
+              "readonly"
+            ],
+            "CreatedAt": [
+              "readonly"
+            ],
+            "LocalLastChangedAt": [
+              "readonly"
+            ],
+            "CommentText": [
+              "mandatory"
+            ]
+          },
+          "determinations": [],
+          "validations": [],
+          "actions": [],
+          "sideEffects": [],
+          "useEtag": false,
+          "precheckHandlers": {},
+          "src": {
+            "file": "src/zhd_r_ticket.bdef.asbdef",
+            "line": 50,
+            "column": 1
+          },
+          "persistentTable": "zhd_comment",
+          "lateNumbering": {
+            "inPlace": false
+          },
+          "lock": {
+            "kind": "dependent",
+            "by": "_Ticket"
+          },
+          "authorization": {
+            "kind": "dependent",
+            "by": "_Ticket"
+          },
+          "etag": {
+            "kind": "master",
+            "field": "LocalLastChangedAt"
+          },
+          "mapping": {
+            "table": "zhd_comment",
+            "corresponding": true,
+            "fields": {
+              "TicketID": "ticket_id",
+              "CommentNo": "comment_no",
+              "CommentText": "comment_text",
+              "CreatedBy": "created_by",
+              "CreatedAt": "created_at",
+              "LocalLastChangedAt": "local_last_changed_at"
+            }
+          }
+        }
+      ],
+      "src": {
+        "file": "src/zhd_r_ticket.bdef.asbdef",
+        "line": 1,
+        "column": 1
+      },
+      "implementationClass": "ZBP_HD_R_TICKET",
+      "strict": 2,
+      "saver": {
+        "classKey": "CLAS-ZBP_HD_R_TICKET-LSC_ZHD_R_TICKET",
+        "className": "LSC_ZHD_R_TICKET",
+        "withFailed": false,
+        "adjustNumbers": {
+          "classKey": "CLAS-ZBP_HD_R_TICKET-LSC_ZHD_R_TICKET",
+          "className": "LSC_ZHD_R_TICKET",
+          "method": "adjust_numbers",
+          "params": {
+            "reported": "reported",
+            "mapped": "mapped"
+          }
+        }
+      }
+    }
+  ],
+  "messageClasses": {
+    "ZHD_TICKET": {
+      "001": "Category &1 does not exist",
+      "002": "Priority &1 does not exist (1 to 4)",
+      "003": "Ticket &1 taken over by &2",
+      "004": "Describe the resolution of the ticket",
+      "005": "Ticket &1 resolved"
+    }
+  },
+  "authorizations": {
+    "objects": [
+      {
+        "name": "ZAO_HDTKT",
+        "fields": [
+          "ACTVT",
+          "ZHD_TEAM"
+        ],
+        "activities": [
+          "01",
+          "02",
+          "03",
+          "06"
+        ],
+        "description": "Helpdesk tickets by team"
+      }
+    ],
+    "roles": [
+      {
+        "name": "ticket_requester",
+        "authorizations": [
+          {
+            "object": "ZAO_HDTKT",
+            "fields": {
+              "ACTVT": [
+                "01"
+              ],
+              "ZHD_TEAM": [
+                "*"
+              ]
+            }
+          }
+        ],
+        "description": "Opens tickets and follows their own tickets"
+      },
+      {
+        "name": "ticket_agent",
+        "authorizations": [
+          {
+            "object": "ZAO_HDTKT",
+            "fields": {
+              "ACTVT": [
+                "01",
+                "02",
+                "03"
+              ],
+              "ZHD_TEAM": [
+                "{claim:team}"
+              ]
+            }
+          }
+        ],
+        "description": "Handles the tickets of their team (claim team of the token)"
+      },
+      {
+        "name": "ticket_manager",
+        "authorizations": [
+          {
+            "object": "ZAO_HDTKT",
+            "fields": {
+              "ACTVT": [
+                "01",
+                "02",
+                "03",
+                "06"
+              ],
+              "ZHD_TEAM": [
+                "*"
+              ]
+            }
+          }
+        ],
+        "description": "Sees, handles and deletes the tickets of every team"
+      }
+    ]
+  },
+  "numberRanges": [
+    {
+      "object": "ZHD_TICKET",
+      "interval": "01",
+      "from": "1001",
+      "to": "99999999"
+    }
+  ],
+  "services": {
+    "numberRanges": true
+  },
+  "accessControls": [
+    {
+      "role": "ZHD_C_TICKET",
+      "entity": "ZHD_C_Ticket",
+      "conditions": [
+        {
+          "kind": "or",
+          "operands": [
+            {
+              "kind": "user",
+              "element": "CreatedBy",
+              "orInitial": true
+            },
+            {
+              "kind": "pfcg",
+              "elements": [
+                "Team"
+              ],
+              "object": "ZAO_HDTKT",
+              "fields": [
+                "ZHD_TEAM"
+              ],
+              "filters": {
+                "ACTVT": "03"
+              },
+              "orInitial": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "ZHD_C_COMMENT",
+      "entity": "ZHD_C_Comment",
+      "conditions": [
+        {
+          "kind": "or",
+          "operands": [
+            {
+              "kind": "user",
+              "element": "_Ticket.CreatedBy",
+              "orInitial": true
+            },
+            {
+              "kind": "pfcg",
+              "elements": [
+                "_Ticket.Team"
+              ],
+              "object": "ZAO_HDTKT",
+              "fields": [
+                "ZHD_TEAM"
+              ],
+              "filters": {
+                "ACTVT": "03"
+              },
+              "orInitial": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "abap": {
+    "modules": [
+      "init.mjs"
+    ],
+    "derivedTypes": {
+      "ZHD_R_TICKET": "ZRAP_DT_ZHD_R_TICKET"
+    }
+  }
+}

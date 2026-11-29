@@ -1,0 +1,868 @@
+/**
+ * Draft (decision D54): the drafts of a draft BO (`with draft`) are kept in the draft tables, one
+ * per entity, with the administrative data of each draft (`rapt_draft_admin`). The OData service
+ * reads the active instances and the drafts together (key IsActiveEntity); this module runs the
+ * writes on drafts and the actions of the draft:
+ *
+ * - POST on the root collection creates a draft; POST through a composition of a draft creates a
+ *   draft child; PATCH and DELETE change or remove drafts. The logic of the BO runs on the draft
+ *   (D81): the determinations on modify after each change, the actions of the application, and
+ *   Prepare (the determinations and validations it names), in a transaction whose buffer holds
+ *   the draft;
+ * - Edit copies an active instance and its compositions into a draft (exclusive: one draft per
+ *   instance, in process by one user; a draft unchanged for 15 minutes may be taken over);
+ * - Activate applies the draft to the active instances through the managed runtime in the LUW of
+ *   the request (creations, changes and deletions of the composition tree; determinations,
+ *   validations and the saver run), then removes the draft;
+ * - Discard removes the draft, Resume takes it over again.
+ *
+ * Active instances that have a draft cannot be changed directly (409).
+ */
+import { randomUUID } from "node:crypto";
+import { sql } from "kysely";
+import { same } from "@open-rap/model";
+import { keyOf, keyString } from "../rap/bo.js";
+import { operationId } from "../rap/transaction.js";
+import { ODATA_MODE, Responses } from "../rap/types.js";
+import { fromSql, initialValue, isInitial, toSql } from "../values.js";
+import { badRequest, methodNotAllowed, notFound, notImplemented, NUMERIC_SEVERITY, ODataError } from "./errors.js";
+import { etagValue } from "./json.js";
+/** A draft not changed for this long may be taken over by another user (SAP: 15 minutes). */
+export const DRAFT_LOCK_MINUTES = 15;
+const ACTIVATION = { local: false, privileged: false, external: false, keepKeys: true };
+const DRAFT_ACTIONS = new Set(["Edit", "Activate", "Prepare", "Resume", "Discard", "Share"]);
+export class DraftRuntime {
+    writes;
+    constructor(writes) {
+        this.writes = writes;
+    }
+    table(bo) {
+        const table = bo.behavior.draftTable;
+        if (table === undefined) {
+            throw new ODataError(500, "INTERNAL_ERROR", `${bo.entity.name} has no draft table`);
+        }
+        return table;
+    }
+    isDraftSet(set) {
+        return set.info.set.draft !== undefined;
+    }
+    // -------------------------------------------------------------------------------------------
+    // SQL of the drafts
+    where(bo, key) {
+        return sql.join(bo.keys.map((k) => sql `${sql.id(k.name)} = ${toSql(k.type, (key[k.name] ?? null))}`), sql ` AND `);
+    }
+    rowOf(bo, raw) {
+        const row = {};
+        for (const field of bo.fields) {
+            // a calculated element (D67) has no column in the draft table: the draft view computes it
+            row[field.name] = field.expression !== undefined ? initialValue(field.type) : fromSql(field.type, raw[field.name]);
+        }
+        return { ...row, DraftUUID: String(raw["DraftUUID"]), HasActiveEntity: raw["HasActiveEntity"] === true };
+    }
+    async draft(db, bo, key) {
+        const { rows } = await sql `SELECT * FROM ${sql.table(this.table(bo))} WHERE ${this.where(bo, key)}`.execute(db);
+        return rows[0] === undefined ? undefined : this.rowOf(bo, rows[0]);
+    }
+    async children(db, association, parent) {
+        const child = association.target;
+        const conditions = association.on.map((p) => {
+            const field = child.fields.find((f) => f.name === p.target);
+            return sql `${sql.id(p.target)} = ${toSql(field.type, (parent[p.source] ?? null))}`;
+        });
+        const { rows } = await sql `SELECT * FROM ${sql.table(this.table(child))} WHERE "DraftUUID" = ${parent.DraftUUID} AND ${sql.join(conditions, sql ` AND `)}`.execute(db);
+        return rows.map((r) => this.rowOf(child, r));
+    }
+    async insert(db, bo, row, draftUuid, hasActive) {
+        const stored = bo.fields.filter((f) => f.expression === undefined);
+        const columns = [...stored.map((f) => sql.id(f.name)), sql.id("DraftUUID"), sql.id("HasActiveEntity")];
+        const values = [...stored.map((f) => sql `${toSql(f.type, (row[f.name] ?? initialValue(f.type)))}`), sql `${draftUuid}`, sql `${hasActive}`];
+        await sql `INSERT INTO ${sql.table(this.table(bo))} (${sql.join(columns)}) VALUES (${sql.join(values)})`.execute(db);
+        await this.touch(db, bo, row);
+    }
+    /** The change time of the draft, and its ETag field (the ETag of a draft changes with it). */
+    async touch(db, bo, key) {
+        const etag = bo.etagField === undefined ? sql `` : sql `, ${sql.id(bo.etagField)} = now()`;
+        await sql `UPDATE ${sql.table(this.table(bo))} SET "DraftEntityLastChangeDateTime" = now()${etag} WHERE ${this.where(bo, key)}`.execute(db);
+    }
+    async admin(db, draftUuid) {
+        const { rows } = await sql `SELECT "DraftUUID", "InProcessByUser", "LastChangeDateTime"::text AS "LastChangeDateTime" FROM "rapt_draft_admin" WHERE "DraftUUID" = ${draftUuid}`.execute(db);
+        return rows[0];
+    }
+    async touchAdmin(db, draftUuid, user) {
+        await sql `UPDATE "rapt_draft_admin" SET "LastChangeDateTime" = now(), "LastChangedByUser" = ${user} WHERE "DraftUUID" = ${draftUuid}`.execute(db);
+    }
+    /** Removes a draft instance and the drafts of its compositions. */
+    async remove(db, bo, row) {
+        for (const composition of bo.compositions) {
+            for (const child of await this.children(db, composition, row)) {
+                await this.remove(db, composition.target, child);
+            }
+        }
+        await sql `DELETE FROM ${sql.table(this.table(bo))} WHERE ${this.where(bo, row)}`.execute(db);
+        await sql `DELETE FROM "rapt_draft_message" WHERE "DraftUUID" = ${row.DraftUUID} AND "Entity" = ${bo.entity.name} AND "Instance" = ${keyString(bo, keyOf(bo, row))}`.execute(db);
+    }
+    async removeDraft(db, root, row) {
+        await this.remove(db, root, row);
+        await sql `DELETE FROM "rapt_draft_admin" WHERE "DraftUUID" = ${row.DraftUUID}`.execute(db);
+        await sql `DELETE FROM "rapt_draft_user" WHERE "DraftUUID" = ${row.DraftUUID}`.execute(db);
+    }
+    /** A BO `with collaborative draft` (D59). */
+    collaborative(bo) {
+        return bo.bdef.collaborativeDraft === true;
+    }
+    /** Adds a user to the users of a collaborative draft (O: owner, E: editor). */
+    async addUser(db, draftUuid, user, role) {
+        await sql `INSERT INTO "rapt_draft_user" ("DraftUUID", "UserID", "UserDescription", "UserAccessRole") VALUES (${draftUuid}, ${user}, ${user}, ${role}) ON CONFLICT ("DraftUUID", "UserID") DO NOTHING`.execute(db);
+    }
+    async isUser(db, draftUuid, user) {
+        const { rows } = await sql `SELECT 1 AS n FROM "rapt_draft_user" WHERE "DraftUUID" = ${draftUuid} AND "UserID" = ${user}`.execute(db);
+        return rows.length > 0;
+    }
+    /** A new draft: its administrative data, and its owner for a collaborative draft. */
+    async newDraft(db, bo, draftUuid, user) {
+        await sql `INSERT INTO "rapt_draft_admin" ("DraftUUID", "CreatedByUser", "LastChangedByUser", "InProcessByUser", "RootEntity") VALUES (${draftUuid}, ${user}, ${user}, ${user}, ${bo.entity.name})`.execute(db);
+        if (this.collaborative(bo)) {
+            await this.addUser(db, draftUuid, user, "O");
+        }
+    }
+    expired(admin) {
+        return Date.now() - Date.parse(admin.LastChangeDateTime.replace(" ", "T").replace(/\+00$/, "Z")) > DRAFT_LOCK_MINUTES * 60_000;
+    }
+    /** The draft must be in process by the user. */
+    async owned(db, set, row, user) {
+        const admin = await this.admin(db, row.DraftUUID);
+        if (admin === undefined) {
+            throw notFound(`the draft of ${set.info.set.name}`);
+        }
+        if (admin.InProcessByUser !== user && !(this.collaborative(set.bo) && (await this.isUser(db, row.DraftUUID, user)))) {
+            throw new ODataError(409, "DRAFT_LOCKED", `The draft is in process by ${admin.InProcessByUser}`);
+        }
+        return admin;
+    }
+    // -------------------------------------------------------------------------------------------
+    // routing
+    /** The key without IsActiveEntity, and its value (undefined: not given). */
+    split(set, key) {
+        const active = key["IsActiveEntity"];
+        return { key: this.writes.baseKey(set, key), active: active === undefined || active === null ? undefined : active === true || active === "true" };
+    }
+    /**
+     * The outcome of a request on a draft BO when it concerns drafts or the actions of the draft;
+     * undefined when the managed runtime handles it (an active instance), after the lock check.
+     */
+    async route(tx, request, target, ctx, minimal) {
+        const segments = target.segments;
+        const first = segments[0];
+        if (first === undefined || first.kind !== "entitySet") {
+            return undefined;
+        }
+        const firstSet = this.writes.sets.get(first.name);
+        if (firstSet === undefined || !this.isDraftSet(firstSet)) {
+            return undefined;
+        }
+        const options = target.options;
+        const outcome = (status) => ({ status, messages: [], options, minimal });
+        const user = ctx.user.abapName;
+        const db = tx.db;
+        const last = segments[segments.length - 1];
+        // the path: entity set (key), then navigations (key)
+        let set = firstSet;
+        let key = first.key === undefined ? undefined : this.split(set, this.writes.service.key(set.info, first.key));
+        let navigation;
+        let parent;
+        for (const segment of segments.slice(1)) {
+            if (segment.kind === "operation")
+                break;
+            if (segment.kind !== "navigation" || key === undefined) {
+                throw badRequest(`Writes are not supported on ${segment.kind} segments`);
+            }
+            const nav = set.info.navigations.get(segment.name);
+            const targetSet = nav === undefined ? undefined : this.writes.sets.get(nav.targetSet);
+            if (nav === undefined || targetSet === undefined) {
+                throw badRequest(`${set.info.type.name} has no navigation property ${segment.name}`);
+            }
+            if (segment.key !== undefined) {
+                const next = this.split(targetSet, this.writes.service.key(targetSet.info, segment.key));
+                set = targetSet;
+                key = { key: next.key, active: next.active ?? key.active };
+                navigation = undefined;
+                parent = undefined;
+            }
+            else {
+                parent = { set, key: key.key };
+                navigation = segment.name;
+                set = targetSet;
+                key = { key: {}, active: key.active };
+                if (!nav.collection) {
+                    throw notImplemented(`${segment.name}: writes through a to-one navigation of a draft`);
+                }
+            }
+        }
+        const isDraft = key?.active === false;
+        // actions of the draft
+        if (last?.kind === "operation" && DRAFT_ACTIONS.has(last.name.replace(/^.*\./, ""))) {
+            if (key === undefined || navigation !== undefined) {
+                throw badRequest(`${last.name} applies to an instance of ${set.info.set.name}`);
+            }
+            return this.action(tx, request, set, key.key, isDraft, last.name.replace(/^.*\./, ""), outcome, user);
+        }
+        // other operations: on active instances only
+        if (last?.kind === "operation") {
+            if (isDraft && key !== undefined && navigation === undefined) {
+                return this.actionOnDraft(tx, request, set, key.key, last.name, outcome, user);
+            }
+            if (isDraft) {
+                throw notImplemented(`${last.name} on a draft: activate the draft first`);
+            }
+            if (key !== undefined)
+                await this.checkNotLocked(db, set, key.key);
+            return undefined;
+        }
+        if (request.method === "POST") {
+            const body = parseObject(request.body);
+            if (navigation !== undefined && parent !== undefined) {
+                if (key?.active !== false) {
+                    // creation through a composition of an active instance: the managed runtime, if not locked
+                    await this.checkNotLocked(db, parent.set, parent.key);
+                    return undefined;
+                }
+                const created = await this.createChild(tx, parent.set, parent.key, navigation, body, user);
+                return { ...outcome(minimal ? 204 : 201), entity: created, location: this.writes.path(created.set, created.key) };
+            }
+            if (key === undefined) {
+                if (body["IsActiveEntity"] === true) {
+                    return undefined; // an active instance, created directly
+                }
+                const created = await this.createRoot(tx, set, body, user);
+                return { ...outcome(minimal ? 204 : 201), entity: created, location: this.writes.path(created.set, created.key) };
+            }
+            throw methodNotAllowed("POST on an entity: use PATCH, or POST on its collection");
+        }
+        if (key === undefined) {
+            throw methodNotAllowed(`${request.method} needs a single entity`);
+        }
+        if (!isDraft) {
+            await this.checkNotLocked(db, set, key.key);
+            return undefined;
+        }
+        const row = await this.draft(db, set.bo, key.key);
+        if (row === undefined) {
+            throw notFound(this.writes.path(set, { ...this.writes.projectedKey(set, key.key), IsActiveEntity: false }));
+        }
+        await this.owned(db, set, row, user);
+        if (request.method === "PATCH" || request.method === "PUT") {
+            this.checkEtag(request, set, row);
+            const fields = await this.update(db, set, row, parseObject(request.body), request.method === "PUT", user);
+            // the determinations on modify of the changed fields (D81)
+            const responses = await this.withLogic(tx, await this.rootOf(db, set.bo, row.DraftUUID), async (shadow) => {
+                shadow.recordDraftChange(set.bo, row, "update", fields);
+                return new Responses();
+            });
+            this.writes.failIf(responses, set, { ...this.writes.projectedKey(set, key.key), IsActiveEntity: false });
+            return { ...outcome(minimal ? 204 : 200), entity: { set, key: { ...this.writes.projectedKey(set, key.key), IsActiveEntity: false } }, messages: this.writes.messages(responses.reported, { set, key: key.key }) };
+        }
+        if (request.method === "DELETE") {
+            if (set.bo.parent === undefined) {
+                await this.removeDraft(db, set.bo, row);
+            }
+            else {
+                // the deletion runs in the buffer of the draft: its determinations follow (D81)
+                const responses = await this.withLogic(tx, await this.rootOf(db, set.bo, row.DraftUUID), (shadow) => shadow.delete(set.bo, [{ key: keyOf(set.bo, row) }], ODATA_MODE));
+                this.writes.failIf(responses, set, { ...this.writes.projectedKey(set, key.key), IsActiveEntity: false });
+                await this.touchAdmin(db, row.DraftUUID, user);
+            }
+            return outcome(204);
+        }
+        throw methodNotAllowed(`${request.method} is not supported`);
+    }
+    /** An active instance with a draft cannot be changed directly. */
+    async checkNotLocked(db, set, key) {
+        if (!this.isDraftSet(set) || set.bo.keys.some((k) => key[k.name] === undefined)) {
+            return;
+        }
+        const row = await this.draft(db, set.bo, key);
+        if (row !== undefined) {
+            const admin = await this.admin(db, row.DraftUUID);
+            throw new ODataError(409, "DRAFT_LOCKED", `${this.writes.path(set, this.writes.projectedKey(set, key))} has a draft (in process by ${admin?.InProcessByUser ?? "another user"}): edit or discard the draft`);
+        }
+    }
+    checkEtag(request, set, row) {
+        const header = request.headers["if-match"]?.trim();
+        const property = set.info.type.etag;
+        if (header === undefined || header === "" || header === "*" || property === undefined) {
+            return;
+        }
+        const field = set.toBase.get(property) ?? property;
+        if (!header.split(",").map((t) => t.trim()).includes(etagValue(row[field]))) {
+            throw new ODataError(412, "PRECONDITION_FAILED", "The draft was changed in the meantime: reload it");
+        }
+    }
+    // -------------------------------------------------------------------------------------------
+    // creation and change of drafts
+    /** Values of a body for a draft: the fields a consumer may write (keys of a creation included). */
+    draftValues(set, body, replace, create, hasActive) {
+        const { values, fields } = this.writes.values(set, body, replace);
+        for (const field of [...fields]) {
+            const characteristics = this.writes.rap.bo.characteristics(set.bo, field);
+            const isKey = set.bo.keys.some((k) => k.name === field);
+            const readonly = characteristics.includes("readonly") || characteristics.includes("numberingManaged") || (!create && isKey) || (hasActive && characteristics.includes("readonlyUpdate"));
+            if (readonly) {
+                if (replace) {
+                    fields.delete(field);
+                    continue;
+                }
+                throw badRequest(`${set.toProperty.get(field) ?? field} is read-only`, set.toProperty.get(field));
+            }
+        }
+        return { values, fields };
+    }
+    newRow(set, values, fields) {
+        const row = {};
+        for (const field of set.bo.fields) {
+            row[field.name] = fields.has(field.name) ? (values[field.name] ?? initialValue(field.type)) : initialValue(field.type);
+        }
+        for (const key of set.bo.keys) {
+            const characteristics = this.writes.rap.bo.characteristics(set.bo, key.name);
+            if (characteristics.includes("numberingManaged")) {
+                row[key.name] = randomUUID();
+            }
+            else if (isInitial(key.type, row[key.name] ?? null)) {
+                throw badRequest(`${set.toProperty.get(key.name) ?? key.name}: the key is required`, set.toProperty.get(key.name));
+            }
+        }
+        return row;
+    }
+    async createRoot(tx, set, body, user) {
+        if (!set.info.set.insertable) {
+            throw methodNotAllowed(`${set.info.set.name} does not allow creation`);
+        }
+        // the global authorization and features of the creation
+        if (!(await tx.allowed(set.bo, [{ kind: "create" }])).has("create")) {
+            throw new ODataError(403, "FORBIDDEN", `You are not authorized to create ${set.info.set.name}`);
+        }
+        const { values, fields } = this.draftValues(set, body, false, true, false);
+        const row = this.newRow(set, values, fields);
+        if (await this.draft(tx.db, set.bo, row)) {
+            throw new ODataError(409, "CONFLICT", `${this.writes.path(set, this.writes.projectedKey(set, row))} already has a draft`);
+        }
+        const draftUuid = randomUUID();
+        await this.newDraft(tx.db, set.bo, draftUuid, user);
+        await this.insert(tx.db, set.bo, row, draftUuid, false);
+        const created = [{ bo: set.bo, row }, ...(await this.createInline(tx.db, set, row, draftUuid, body))];
+        await this.determineCreated(tx, set, set.bo, draftUuid, created);
+        return { set, key: { ...this.writes.projectedKey(set, row), IsActiveEntity: false } };
+    }
+    /** The determinations on modify of instances created in a draft (D81). */
+    async determineCreated(tx, set, bo, draftUuid, created) {
+        const responses = await this.withLogic(tx, await this.rootOf(tx.db, bo, draftUuid), async (shadow) => {
+            for (const instance of created) {
+                shadow.recordDraftChange(instance.bo, instance.row, "create", new Set(instance.bo.fields.map((f) => f.name)));
+            }
+            return new Responses();
+        });
+        this.writes.failIf(responses, set, undefined);
+    }
+    /** Deep insert in a draft: the children given inline. */
+    async createInline(db, set, parentRow, draftUuid, body) {
+        const created = [];
+        for (const [name, value] of Object.entries(body)) {
+            const nav = set.info.navigations.get(name);
+            if (nav === undefined || nav.kind !== "composition") {
+                continue;
+            }
+            const childSet = this.writes.sets.get(nav.targetSet);
+            const association = this.writes.associationOf(set, name);
+            for (const child of Array.isArray(value) ? value : [value]) {
+                const childBody = child;
+                const { values, fields } = this.draftValues(childSet, childBody, false, true, false);
+                const row = this.newRow(childSet, { ...values, ...this.foreignKey(association, parentRow) }, new Set([...fields, ...association.on.map((p) => p.target)]));
+                await this.insert(db, childSet.bo, row, draftUuid, false);
+                created.push({ bo: childSet.bo, row }, ...(await this.createInline(db, childSet, row, draftUuid, childBody)));
+            }
+        }
+        return created;
+    }
+    foreignKey(association, parent) {
+        return Object.fromEntries(association.on.map((p) => [p.target, parent[p.source] ?? null]));
+    }
+    async createChild(tx, parentSet, parentKey, navigation, body, user) {
+        const db = tx.db;
+        const nav = parentSet.info.navigations.get(navigation);
+        if (nav === undefined || nav.kind !== "composition" || !nav.insertable) {
+            throw methodNotAllowed(`${parentSet.info.set.name}/${navigation}: creation through this navigation is not allowed`);
+        }
+        const parent = await this.draft(db, parentSet.bo, parentKey);
+        if (parent === undefined) {
+            throw notFound(`the draft of ${this.writes.path(parentSet, this.writes.projectedKey(parentSet, parentKey))}`);
+        }
+        await this.owned(db, parentSet, parent, user);
+        const childSet = this.writes.sets.get(nav.targetSet);
+        const association = this.writes.associationOf(parentSet, navigation);
+        const { values, fields } = this.draftValues(childSet, body, false, true, false);
+        const row = this.newRow(childSet, { ...values, ...this.foreignKey(association, parent) }, new Set([...fields, ...association.on.map((p) => p.target)]));
+        await this.insert(db, childSet.bo, row, parent.DraftUUID, false);
+        const created = [{ bo: childSet.bo, row }, ...(await this.createInline(db, childSet, row, parent.DraftUUID, body))];
+        await this.determineCreated(tx, childSet, childSet.bo, parent.DraftUUID, created);
+        await this.touchAdmin(db, parent.DraftUUID, user);
+        return { set: childSet, key: { ...this.writes.projectedKey(childSet, row), IsActiveEntity: false } };
+    }
+    async update(db, set, row, body, replace, user) {
+        const { values, fields } = this.draftValues(set, body, replace, false, row.HasActiveEntity);
+        for (const key of set.bo.keys) {
+            fields.delete(key.name);
+        }
+        if (fields.size > 0) {
+            const assignments = [...fields].map((name) => {
+                const field = set.bo.fields.find((f) => f.name === name);
+                return sql `${sql.id(name)} = ${toSql(field.type, (values[name] ?? null))}`;
+            });
+            await sql `UPDATE ${sql.table(this.table(set.bo))} SET ${sql.join(assignments)} WHERE ${this.where(set.bo, row)}`.execute(db);
+        }
+        await this.touch(db, set.bo, row);
+        await this.touchAdmin(db, row.DraftUUID, user);
+        return fields;
+    }
+    // -------------------------------------------------------------------------------------------
+    // the logic of the BO on a draft (D81)
+    /** The root of the draft an instance belongs to. */
+    async rootOf(db, bo, draftUuid) {
+        let root = bo;
+        while (root.parent !== undefined) {
+            root = root.parent.target;
+        }
+        const { rows } = await sql `SELECT * FROM ${sql.table(this.table(root))} WHERE "DraftUUID" = ${draftUuid}`.execute(db);
+        if (rows[0] === undefined) {
+            throw notFound(`the draft ${draftUuid}`);
+        }
+        return { bo: root, row: this.rowOf(root, rows[0]) };
+    }
+    /** Puts a draft tree in the buffer of a transaction; returns the instances it holds. */
+    async materialize(shadow, bo, row, seeded) {
+        await shadow.seedDraft(bo, row, row.HasActiveEntity);
+        seeded.set(`${bo.entity.name}|${keyString(bo, row)}`, bo);
+        for (const composition of bo.compositions) {
+            const child = composition.target;
+            const drafts = await this.children(shadow.db, composition, row);
+            for (const draft of drafts) {
+                await this.materialize(shadow, child, draft, seeded);
+            }
+            if (row.HasActiveEntity) {
+                // the active children the draft removed
+                const actives = (await shadow.readByAssociation(bo, composition, [keyOf(bo, row)])).results.map((r) => r.target);
+                for (const active of actives.filter((a) => !drafts.some((d) => keyString(child, d) === keyString(child, a)))) {
+                    await shadow.seedDraftDeletion(child, active);
+                    seeded.set(`${child.entity.name}|${keyString(child, active)}`, child);
+                }
+            }
+        }
+    }
+    /**
+     * Runs the logic of the BO on a draft (D81): a transaction of its own holds the draft tree in its
+     * buffer (the changes of the active instances, the creations, the deletions); `run` makes its
+     * change there, the determinations on modify follow, and the buffer is written back to the draft
+     * tables. What the handlers did in the database is rolled back: only the draft tables change.
+     */
+    async withLogic(tx, root, run, options = {}) {
+        const db = tx.db;
+        const seeded = new Map();
+        let image = [];
+        let responses = new Responses();
+        await sql `SAVEPOINT rapt_draft_logic`.execute(db);
+        try {
+            await this.writes.rap.shadow(db, tx.user, async (shadow) => {
+                await this.materialize(shadow, root.bo, root.row, seeded);
+                responses = await run(shadow);
+                if (!responses.hasFailed) {
+                    responses.add(await shadow.determineOnModify());
+                }
+                image = shadow.draftInstances();
+            });
+        }
+        finally {
+            await sql `ROLLBACK TO SAVEPOINT rapt_draft_logic`.execute(db);
+            await sql `RELEASE SAVEPOINT rapt_draft_logic`.execute(db);
+        }
+        if (!responses.hasFailed || options.writeOnFailure === true) {
+            await this.writeBack(db, image, seeded, root.row.DraftUUID, options.user ?? tx.user.abapName);
+        }
+        return responses;
+    }
+    /** Writes the buffer of a draft transaction to the draft tables. */
+    async writeBack(db, image, seeded, draftUuid, user) {
+        const present = new Set();
+        // D110: a root instance created by the logic (a factory action on the draft) is a draft of its
+        // own; the instances created under it belong to it
+        const uuids = new Map();
+        const uuidOf = (instance) => {
+            const known = uuids.get(instance);
+            if (known !== undefined)
+                return known;
+            const parent = instance.bo.parent;
+            const owner = parent === undefined ? undefined : image.find((o) => o.bo === parent.target && o.created && parent.on.every((p) => JSON.stringify(o.row[p.target] ?? null) === JSON.stringify(instance.row[p.source] ?? null)));
+            const uuid = owner === undefined ? draftUuid : uuidOf(owner);
+            uuids.set(instance, uuid);
+            return uuid;
+        };
+        for (const instance of image) {
+            if (instance.created && !instance.deleted && instance.bo.parent === undefined && !seeded.has(`${instance.bo.entity.name}|${keyString(instance.bo, instance.row)}`)) {
+                const uuid = randomUUID();
+                uuids.set(instance, uuid);
+                await this.newDraft(db, instance.bo, uuid, user);
+            }
+        }
+        for (const instance of image) {
+            const bo = instance.bo;
+            const id = `${bo.entity.name}|${keyString(bo, instance.row)}`;
+            if (bo.behavior.draftTable === undefined || (!seeded.has(id) && !instance.created)) {
+                continue; // not an instance of this draft (read by a handler)
+            }
+            present.add(id);
+            const existing = await this.draft(db, bo, instance.row);
+            if (instance.deleted) {
+                if (existing !== undefined) {
+                    await this.remove(db, bo, existing);
+                }
+                continue;
+            }
+            if (existing === undefined) {
+                await this.insert(db, bo, instance.row, instance.created ? uuidOf(instance) : draftUuid, !instance.created);
+                continue;
+            }
+            const stored = bo.fields.filter((f) => f.expression === undefined && !bo.keys.some((k) => k.name === f.name));
+            const changed = stored.filter((f) => JSON.stringify(existing[f.name] ?? null) !== JSON.stringify(instance.row[f.name] ?? null));
+            if (changed.length > 0) {
+                await sql `UPDATE ${sql.table(this.table(bo))} SET ${sql.join(changed.map((f) => sql `${sql.id(f.name)} = ${toSql(f.type, (instance.row[f.name] ?? null))}`))} WHERE ${this.where(bo, instance.row)}`.execute(db);
+                await this.touch(db, bo, instance.row);
+            }
+        }
+        // instances created in the draft and removed by the logic leave the buffer
+        for (const [id, bo] of seeded) {
+            if (!present.has(id) && bo.behavior.draftTable !== undefined) {
+                const key = JSON.parse(id.slice(id.indexOf("|") + 1));
+                const row = Object.fromEntries(bo.keys.map((k, i) => [k.name, key[i] ?? null]));
+                const existing = await this.draft(db, bo, row);
+                if (existing !== undefined) {
+                    await this.remove(db, bo, existing);
+                }
+            }
+        }
+    }
+    /** An action of the application on a draft instance (D81). */
+    async actionOnDraft(tx, request, set, key, qualifiedName, outcome, user) {
+        const name = qualifiedName.replace(/^.*\./, "");
+        const operation = this.writes.service.operation(set.info, name, false);
+        const action = set.bo.behavior.actions.find((a) => same(a.name, operation.action));
+        if (action === undefined || operation.kind !== "action" || action.static) {
+            throw notImplemented(`${name} on a draft: activate the draft first`);
+        }
+        if (request.method !== "POST") {
+            throw methodNotAllowed(`The action ${name} is called with POST`);
+        }
+        const param = this.writes.actionParameters(operation, action, request);
+        const row = await this.draft(tx.db, set.bo, key);
+        if (row === undefined) {
+            throw notFound(this.writes.path(set, { ...this.writes.projectedKey(set, key), IsActiveEntity: false }));
+        }
+        await this.owned(tx.db, set, row, user);
+        let results = [];
+        // D110: a factory action on a draft creates a draft, with the %cid of the call
+        const cid = "%ODATA-ACTION";
+        const responses = await this.withLogic(tx, await this.rootOf(tx.db, set.bo, row.DraftUUID), async (shadow) => {
+            const executed = await shadow.execute(set.bo, action, [{ key: keyOf(set.bo, row), param, ...(action.factory ? { cid } : {}) }], ODATA_MODE);
+            results = executed.results;
+            return executed.responses;
+        }, { user });
+        if (responses.hasFailed) {
+            throw this.writes.error(responses, { set, key });
+        }
+        await this.touchAdmin(tx.db, row.DraftUUID, user);
+        const base = { ...outcome(200), messages: this.writes.messages(responses.reported, { set, key }) };
+        if (operation.returnType === undefined) {
+            return { ...base, status: 204 };
+        }
+        if (action.factory) {
+            const created = responses.mapped.find((m) => m.cid === cid);
+            if (created === undefined) {
+                throw new ODataError(500, "INTERNAL_ERROR", `the factory action ${name} did not map its %cid`);
+            }
+            return { ...base, entity: { set, key: { ...this.writes.projectedKey(set, created.key), IsActiveEntity: false } } };
+        }
+        const result = this.writes.actionResult(base, set, action.result?.entity ?? "$self", operation, results);
+        // the result of the draft instance is the draft
+        if (result.entity !== undefined && result.entity.set === set) {
+            return { ...result, entity: { set, key: { ...result.entity.key, IsActiveEntity: false } } };
+        }
+        return { ...result, ...(result.entities === undefined ? {} : { entities: result.entities.map((e) => (e.set === set ? { set, key: { ...e.key, IsActiveEntity: false } } : e)) }) };
+    }
+    /** Prepare (D81): the determinations and validations of `draft determine action Prepare`, their messages as state messages. */
+    async prepare(tx, set, row) {
+        const root = await this.rootOf(tx.db, set.bo, row.DraftUUID);
+        const items = [];
+        const entities = this.writes.rap.bo.entities.filter((e) => e.bdef === root.bo.bdef);
+        for (const [kind, names] of [["validation", root.bo.behavior.draftPrepare?.validations ?? []], ["determination", root.bo.behavior.draftPrepare?.determinations ?? []]]) {
+            for (const qualified of names) {
+                const [alias, name] = qualified.includes("~") ? qualified.split("~") : [undefined, qualified];
+                const bo = alias === undefined ? root.bo : entities.find((e) => same(e.behavior.alias ?? e.entity.name, alias) || same(e.entity.name, alias));
+                if (bo !== undefined) {
+                    items.push({ bo, kind, name });
+                }
+            }
+        }
+        const ran = [];
+        const responses = await this.withLogic(tx, root, (shadow) => shadow.prepare(items, ran), { writeOnFailure: true });
+        await this.storeStateMessages(tx.db, row.DraftUUID, ran, responses);
+        return responses;
+    }
+    /**
+     * The state messages of a draft (D81): the messages of the validations that ran replace their
+     * previous messages on the same instances; a state area without message removes its messages.
+     */
+    async storeStateMessages(db, draftUuid, ran, responses) {
+        const instance = (bo, key) => keyString(bo, keyOf(bo, key));
+        for (const run of ran) {
+            for (const key of run.keys) {
+                await sql `DELETE FROM "rapt_draft_message" WHERE "DraftUUID" = ${draftUuid} AND "Entity" = ${run.bo.entity.name} AND "Instance" = ${instance(run.bo, key)} AND "Validation" = ${run.validation}`.execute(db);
+            }
+        }
+        for (const invalid of responses.invalidated) {
+            const bo = this.writes.rap.bo.find(invalid.entity);
+            if (bo !== undefined) {
+                await sql `DELETE FROM "rapt_draft_message" WHERE "DraftUUID" = ${draftUuid} AND "Entity" = ${bo.entity.name} AND "Instance" = ${instance(bo, invalid.key)} AND "StateArea" = ${invalid.stateArea}`.execute(db);
+            }
+        }
+        let position = 0;
+        for (const entry of responses.reported) {
+            const bo = entry.entity === undefined ? undefined : this.writes.rap.bo.find(entry.entity);
+            const set = entry.entity === undefined ? undefined : this.writes.setOfBase(entry.entity);
+            if (entry.source === undefined || entry.key === undefined || bo === undefined || set === undefined) {
+                continue;
+            }
+            const [message] = this.writes.messages([entry], { set, key: entry.key }, new Set(["S", "I", "W", "E", " "]));
+            if (message === undefined) {
+                continue;
+            }
+            const value = { code: message.code, message: message.message, target: message.target ?? "", additionalTargets: [], transition: false, numericSeverity: NUMERIC_SEVERITY[message.severity], longtextUrl: null };
+            await sql `INSERT INTO "rapt_draft_message" ("DraftUUID", "Entity", "Instance", "Validation", "StateArea", "Position", "Message") VALUES (${draftUuid}, ${bo.entity.name}, ${instance(bo, entry.key)}, ${entry.source}, ${entry.stateArea ?? ""}, ${position++}, ${JSON.stringify(value)}::jsonb)`.execute(db);
+        }
+    }
+    /** The state messages of draft instances (D81), by instance (keyString of the base key). */
+    async stateMessages(db, bo, keys) {
+        const result = new Map();
+        if (keys.length === 0) {
+            return result;
+        }
+        const instances = keys.map((k) => keyString(bo, keyOf(bo, k)));
+        const { rows } = await sql `SELECT "Instance", "Message" FROM "rapt_draft_message" WHERE "Entity" = ${bo.entity.name} AND "Instance" IN (${sql.join(instances)}) ORDER BY "Position"`.execute(db);
+        for (const row of rows) {
+            const list = result.get(row.Instance) ?? [];
+            list.push(typeof row.Message === "string" ? JSON.parse(row.Message) : row.Message);
+            result.set(row.Instance, list);
+        }
+        return result;
+    }
+    // -------------------------------------------------------------------------------------------
+    // actions of the draft
+    async action(tx, request, set, key, isDraft, name, outcome, user) {
+        if (request.method !== "POST") {
+            throw methodNotAllowed(`${name} is an action: POST`);
+        }
+        if (set.bo.parent !== undefined) {
+            throw badRequest(`${name} applies to the root of the draft`);
+        }
+        const db = tx.db;
+        const draftKey = (k) => ({ ...this.writes.projectedKey(set, k), IsActiveEntity: false });
+        if (name === "Edit") {
+            if (isDraft) {
+                throw badRequest("Edit applies to an active instance");
+            }
+            const body = parseObject(request.body);
+            // D88: as on SAP, 201 Created and the Location of the draft
+            const edited = () => ({ ...outcome(201), entity: { set, key: draftKey(key) }, location: this.writes.path(set, draftKey(key)) });
+            const existing = await this.draft(db, set.bo, key);
+            if (existing !== undefined) {
+                const admin = await this.admin(db, existing.DraftUUID);
+                if (admin?.InProcessByUser === user && body["PreserveChanges"] !== true) {
+                    return edited();
+                }
+                if (admin !== undefined && admin.InProcessByUser !== user && this.collaborative(set.bo)) {
+                    // collaborative draft (D59): the user joins the draft of the instance
+                    await this.addUser(db, existing.DraftUUID, user, "E");
+                    await this.touchAdmin(db, existing.DraftUUID, user);
+                    return edited();
+                }
+                if (admin !== undefined && admin.InProcessByUser !== user && !this.expired(admin)) {
+                    throw new ODataError(409, "DRAFT_LOCKED", `${this.writes.path(set, this.writes.projectedKey(set, key))} is being edited by ${admin.InProcessByUser}`);
+                }
+                if (admin?.InProcessByUser === user) {
+                    throw new ODataError(409, "DRAFT_EXISTS", "You already have a draft of this instance: resume or discard it");
+                }
+                await this.removeDraft(db, set.bo, existing); // the lock of the other user has expired
+            }
+            // the user must be allowed to change the instance (authorization, feature control)
+            const features = await tx.features(set.bo, [key], [{ kind: "update" }], []);
+            const k = JSON.stringify(set.bo.keys.map((f) => key[f.name] ?? null));
+            if (features.global.has(operationId({ kind: "update" })) || features.disabled.has(`${k}|update`)) {
+                throw new ODataError(403, "FORBIDDEN", `${this.writes.path(set, this.writes.projectedKey(set, key))} cannot be edited`);
+            }
+            const { rows } = await tx.read(set.bo, [{ key }]);
+            const active = rows[0];
+            if (active === undefined) {
+                throw notFound(this.writes.path(set, this.writes.projectedKey(set, key)));
+            }
+            const draftUuid = randomUUID();
+            await this.newDraft(db, set.bo, draftUuid, user);
+            await this.copy(tx, set.bo, active, draftUuid);
+            return edited();
+        }
+        if (!isDraft) {
+            throw badRequest(`${name} applies to a draft (IsActiveEntity=false)`);
+        }
+        const row = await this.draft(db, set.bo, key);
+        if (row === undefined) {
+            throw notFound(this.writes.path(set, draftKey(key)));
+        }
+        const admin = await this.admin(db, row.DraftUUID);
+        if (name === "Resume") {
+            if (admin !== undefined && admin.InProcessByUser !== user && !this.expired(admin) && !(this.collaborative(set.bo) && (await this.isUser(db, row.DraftUUID, user)))) {
+                throw new ODataError(409, "DRAFT_LOCKED", `The draft is in process by ${admin.InProcessByUser}`);
+            }
+            await sql `UPDATE "rapt_draft_admin" SET "InProcessByUser" = ${user}, "LastChangeDateTime" = now() WHERE "DraftUUID" = ${row.DraftUUID}`.execute(db);
+            // D92: Resume returns nothing, as on SAP BTP
+            return outcome(204);
+        }
+        await this.owned(db, set, row, user);
+        if (name === "Share") {
+            // collaborative draft (D59): the users invited to edit the draft
+            if (!this.collaborative(set.bo)) {
+                throw badRequest(`${set.info.set.name} has no collaborative draft`);
+            }
+            const body = parseObject(request.body);
+            const users = Array.isArray(body["Users"]) ? body["Users"] : [];
+            for (const entry of users) {
+                const id = typeof entry === "object" && entry !== null ? entry["UserID"] : undefined;
+                if (typeof id !== "string" || id.trim() === "" || id.length > 12) {
+                    throw badRequest("Share: Users is a list of { UserID, UserAccessRole }, UserID of at most 12 characters", "Users");
+                }
+                await this.addUser(db, row.DraftUUID, id.trim().toUpperCase(), "E");
+            }
+            await this.touchAdmin(db, row.DraftUUID, user);
+            return outcome(204);
+        }
+        if (name === "Discard") {
+            await this.removeDraft(db, set.bo, row);
+            return outcome(204);
+        }
+        if (name === "Prepare") {
+            // D81: the determinations and validations it names; their messages, failed or not, are returned
+            const responses = await this.prepare(tx, set, row);
+            // D88: as on SAP, 204 without the draft (the messages in sap-messages)
+            return { ...outcome(204), messages: this.writes.messages(responses.reported, { set, key }, new Set(["S", "I", "W", "E", " "])) };
+        }
+        // Activate
+        const responses = new Responses();
+        const activeKey = await this.activate(tx, set, row, responses);
+        await this.writes.determine(tx, responses);
+        await this.removeDraft(db, set.bo, row);
+        // D88: as on SAP, 201 Created and the Location of the active instance
+        const active = { ...this.writes.projectedKey(set, activeKey), IsActiveEntity: true };
+        return { ...outcome(201), entity: { set, key: active }, location: this.writes.path(set, active), messages: this.writes.messages(responses.reported, { set, key: activeKey }) };
+    }
+    /** Copies an active instance and its compositions into the draft tables. */
+    async copy(tx, bo, active, draftUuid) {
+        await this.insert(tx.db, bo, active, draftUuid, true);
+        for (const composition of bo.compositions) {
+            const { results } = await tx.readByAssociation(bo, composition, [active]);
+            for (const { target } of results) {
+                await this.copy(tx, composition.target, target, draftUuid);
+            }
+        }
+    }
+    /** The fields of a draft the activation writes (not those the runtime computes). */
+    writableFields(bo, create) {
+        return bo.fields
+            .filter((f) => {
+            const c = this.writes.rap.bo.characteristics(bo, f.name);
+            const isKey = bo.keys.some((k) => k.name === f.name);
+            if (isKey)
+                return create;
+            return !c.includes("readonly") && !c.includes("numberingManaged") && !(c.includes("readonlyUpdate") && !create) && f.semantics === undefined;
+        })
+            .map((f) => f.name);
+    }
+    changed(bo, draft, active) {
+        return new Set(this.writableFields(bo, false).filter((f) => JSON.stringify(draft[f] ?? null) !== JSON.stringify(active[f] ?? null)));
+    }
+    /** Applies a draft to the active instances; returns the key of the active root. */
+    async activate(tx, set, draft, responses) {
+        const bo = set.bo;
+        const fail = (r) => {
+            responses.add(r);
+            if (r.hasFailed) {
+                throw this.writes.error(r, { set, key: draft });
+            }
+        };
+        let rootCid;
+        let active;
+        if (draft.HasActiveEntity) {
+            active = (await tx.read(bo, [{ key: draft }])).rows[0];
+        }
+        if (active !== undefined) {
+            const fields = this.changed(bo, draft, active);
+            if (fields.size > 0) {
+                fail(await tx.update(bo, [{ key: draft, values: draft, fields }], ACTIVATION));
+            }
+        }
+        else {
+            rootCid = "%DRAFT-ROOT";
+            fail(await tx.create(bo, [{ cid: rootCid, values: draft, fields: new Set(this.writableFields(bo, true)) }], ACTIVATION));
+        }
+        await this.activateChildren(tx, bo, draft, active !== undefined ? draft : undefined, rootCid, fail);
+        const created = rootCid === undefined ? undefined : tx.createdByCid(rootCid);
+        return created?.key ?? draft;
+    }
+    async activateChildren(tx, bo, draftParent, activeParentKey, parentCid, fail) {
+        let n = 0;
+        for (const composition of bo.compositions) {
+            const child = composition.target;
+            const drafts = await this.children(tx.db, composition, draftParent);
+            const actives = activeParentKey === undefined ? [] : (await tx.readByAssociation(bo, composition, [activeParentKey])).results.map((r) => r.target);
+            const same = (a, b) => child.keys.every((k) => JSON.stringify(a[k.name] ?? null) === JSON.stringify(b[k.name] ?? null));
+            for (const removed of actives.filter((a) => !drafts.some((d) => same(a, d)))) {
+                fail(await tx.delete(child, [{ key: removed }], ACTIVATION));
+            }
+            for (const draft of drafts) {
+                const active = actives.find((a) => same(a, draft));
+                let cid;
+                if (active !== undefined) {
+                    const fields = this.changed(child, draft, active);
+                    if (fields.size > 0) {
+                        fail(await tx.update(child, [{ key: draft, values: draft, fields }], ACTIVATION));
+                    }
+                }
+                else {
+                    cid = `%DRAFT-${child.entity.name}-${n++}`;
+                    const target = { cid, values: draft, fields: new Set(this.writableFields(child, true)) };
+                    const request = parentCid !== undefined && activeParentKey === undefined ? { key: {}, cidRef: parentCid, targets: [target] } : { key: activeParentKey ?? draftParent, targets: [target] };
+                    fail(await tx.createByAssociation(bo, composition, [request], ACTIVATION));
+                }
+                await this.activateChildren(tx, child, draft, active !== undefined ? draft : undefined, cid, fail);
+            }
+        }
+    }
+}
+function parseObject(body) {
+    if (body === undefined || body.trim() === "") {
+        return {};
+    }
+    try {
+        const value = JSON.parse(body);
+        if (typeof value !== "object" || value === null || Array.isArray(value)) {
+            throw new Error("not an object");
+        }
+        return value;
+    }
+    catch {
+        throw badRequest("The request body must be a JSON object");
+    }
+}
+//# sourceMappingURL=draft.js.map

@@ -1,0 +1,190 @@
+{
+  "zhd_category": [
+    {
+      "category": "HARDWARE",
+      "category_name": "Hardware (laptop, screen, printer)",
+      "team": "IT"
+    },
+    {
+      "category": "SOFTWARE",
+      "category_name": "Software and licenses",
+      "team": "IT"
+    },
+    {
+      "category": "NETWORK",
+      "category_name": "Network, Wi-Fi and VPN",
+      "team": "IT"
+    },
+    {
+      "category": "ACCESS",
+      "category_name": "Accounts and access rights",
+      "team": "SECURITY"
+    },
+    {
+      "category": "PAYROLL",
+      "category_name": "Payroll and expenses",
+      "team": "HR"
+    }
+  ],
+  "zhd_priority": [
+    {
+      "priority": "1",
+      "priority_name": "Very high",
+      "criticality": 1
+    },
+    {
+      "priority": "2",
+      "priority_name": "High",
+      "criticality": 2
+    },
+    {
+      "priority": "3",
+      "priority_name": "Medium",
+      "criticality": 0
+    },
+    {
+      "priority": "4",
+      "priority_name": "Low",
+      "criticality": 3
+    }
+  ],
+  "zhd_status": [
+    {
+      "status": "N",
+      "status_name": "New",
+      "criticality": 0
+    },
+    {
+      "status": "P",
+      "status_name": "In progress",
+      "criticality": 2
+    },
+    {
+      "status": "R",
+      "status_name": "Resolved",
+      "criticality": 3
+    },
+    {
+      "status": "C",
+      "status_name": "Closed",
+      "criticality": 0
+    }
+  ],
+  "zhd_ticket": [
+    {
+      "ticket_id": "00000001",
+      "title": "Laptop does not start after the update",
+      "description": "Since this morning's update, my laptop stays on a black screen after the logo.",
+      "category": "HARDWARE",
+      "priority": "1",
+      "status": "P",
+      "team": "IT",
+      "assigned_to": "BOB",
+      "created_by": "ALICE",
+      "last_changed_by": "BOB",
+      "created_at": "2026-11-22T08:15:00.000Z",
+      "last_changed_at": "2026-11-22T13:15:00.000Z",
+      "local_last_changed_at": "2026-11-22T13:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000002",
+      "title": "VPN disconnects every 10 minutes",
+      "description": "Working from home, the VPN drops every ten minutes and I have to sign in again.",
+      "category": "NETWORK",
+      "priority": "2",
+      "status": "N",
+      "team": "IT",
+      "created_by": "ALICE",
+      "last_changed_by": "ALICE",
+      "created_at": "2026-11-23T09:15:00.000Z",
+      "last_changed_at": "2026-11-23T19:15:00.000Z",
+      "local_last_changed_at": "2026-11-23T19:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000003",
+      "title": "Licence for the design tool",
+      "description": "I need a licence of the design tool for the new campaign.",
+      "category": "SOFTWARE",
+      "priority": "3",
+      "status": "R",
+      "team": "IT",
+      "assigned_to": "BOB",
+      "resolution": "Licence assigned, sign out and in again to activate it.",
+      "created_by": "DAVID",
+      "last_changed_by": "BOB",
+      "created_at": "2026-11-19T10:15:00.000Z",
+      "last_changed_at": "2026-11-20T01:15:00.000Z",
+      "local_last_changed_at": "2026-11-20T01:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000004",
+      "title": "Access to the finance share",
+      "description": "I joined the finance team and cannot open the shared folder.",
+      "category": "ACCESS",
+      "priority": "2",
+      "status": "N",
+      "team": "SECURITY",
+      "created_by": "DAVID",
+      "last_changed_by": "DAVID",
+      "created_at": "2026-11-25T11:15:00.000Z",
+      "last_changed_at": "2026-11-26T07:15:00.000Z",
+      "local_last_changed_at": "2026-11-26T07:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000005",
+      "title": "Expense report refused",
+      "description": "My expense report of October was refused without a reason.",
+      "category": "PAYROLL",
+      "priority": "4",
+      "status": "N",
+      "team": "HR",
+      "created_by": "ALICE",
+      "last_changed_by": "ALICE",
+      "created_at": "2026-11-26T12:15:00.000Z",
+      "last_changed_at": "2026-11-27T13:15:00.000Z",
+      "local_last_changed_at": "2026-11-27T13:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000006",
+      "title": "Second screen flickers",
+      "description": "The second screen of the meeting room B flickers.",
+      "category": "HARDWARE",
+      "priority": "4",
+      "status": "C",
+      "team": "IT",
+      "assigned_to": "BOB",
+      "resolution": "HDMI cable replaced.",
+      "created_by": "CAROL",
+      "last_changed_by": "CAROL",
+      "created_at": "2026-11-16T13:15:00.000Z",
+      "last_changed_at": "2026-11-17T19:15:00.000Z",
+      "local_last_changed_at": "2026-11-17T19:15:00.000Z"
+    }
+  ],
+  "zhd_comment": [
+    {
+      "ticket_id": "00000001",
+      "comment_no": "0001",
+      "comment_text": "I tried to start it in safe mode, same result.",
+      "created_by": "ALICE",
+      "created_at": "2026-11-22T08:45:00.000Z",
+      "local_last_changed_at": "2026-11-22T08:45:00.000Z"
+    },
+    {
+      "ticket_id": "00000001",
+      "comment_no": "0002",
+      "comment_text": "Bring it to the IT desk on the 2nd floor, we will reinstall the driver.",
+      "created_by": "BOB",
+      "created_at": "2026-11-22T09:15:00.000Z",
+      "local_last_changed_at": "2026-11-22T09:15:00.000Z"
+    },
+    {
+      "ticket_id": "00000003",
+      "comment_no": "0001",
+      "comment_text": "Thanks, it works!",
+      "created_by": "DAVID",
+      "created_at": "2026-11-19T11:45:00.000Z",
+      "local_last_changed_at": "2026-11-19T11:45:00.000Z"
+    }
+  ]
+}

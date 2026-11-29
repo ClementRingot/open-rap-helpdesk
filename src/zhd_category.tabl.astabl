@@ -1,0 +1,11 @@
+@EndUserText.label : 'Ticket categories'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #C
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zhd_category {
+  key client                : abap.clnt not null;
+  key category              : abap.char(10) not null;
+  category_name             : abap.char(40);
+  team                      : abap.char(10);
+}

@@ -1,0 +1,11 @@
+@EndUserText.label : 'Ticket statuses'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #C
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zhd_status {
+  key client                : abap.clnt not null;
+  key status                : abap.char(1) not null;
+  status_name               : abap.char(20);
+  criticality               : abap.int1;
+}

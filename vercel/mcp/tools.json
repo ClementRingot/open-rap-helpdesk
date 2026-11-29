@@ -1,0 +1,758 @@
+{
+  "server": {
+    "name": "helpdesk",
+    "version": "1.0.0",
+    "instructions": "Helpdesk of the company: tickets (incidents and requests) with their comments. You act as the signed-in user, with their authorizations: a requester sees and changes their own tickets, an agent handles the tickets of their team, a manager sees everything. Read with the _list and _get tools before changing data. Ticket statuses: N new, P in progress, R resolved, C closed. Priorities: 1 very high, 2 high, 3 medium, 4 low. Use Category_list to choose the category of a new ticket. The business object checks every change and returns its messages: report them to the user."
+  },
+  "tools": [
+    {
+      "name": "Ticket_list",
+      "title": "List Tickets",
+      "description": "Lists the tickets the user may see. Filter with OData, for example Status eq 'N', Priority le '2', AssignedTo eq 'BOB', contains(Title,'VPN'). Properties: TicketID, Title, Description, Category, CategoryName, Priority, PriorityName, Status, StatusName, Team, AssignedTo, Resolution, CreatedBy, CreatedAt, LastChangedAt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. Title eq 'X'"
+          },
+          "search": {
+            "type": "string",
+            "description": "Free text search"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_get",
+      "title": "Read a Ticket",
+      "description": "Reads one ticket by its number (TicketID, 8 digits, e.g. '00001001').",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "get",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_create",
+      "title": "Create a Ticket",
+      "description": "Opens a new ticket for the user: Title, Description, Category (see Category_list) and Priority ('1' to '4', default '3'). The ticket number is given on save and returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Title"
+          },
+          "Description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Description"
+          },
+          "Category": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "Category"
+          },
+          "Priority": {
+            "type": "string",
+            "maxLength": 1,
+            "description": "Priority"
+          }
+        },
+        "required": [
+          "Title",
+          "Category",
+          "Priority"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "create",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "fields": [
+          {
+            "name": "Title",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Description",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Category",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Priority",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_update",
+      "title": "Change a Ticket",
+      "description": "Changes the title, description, category or priority of a new or in-progress ticket (requester of the ticket, or agent of its team).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          },
+          "Title": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Title"
+          },
+          "Description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Description"
+          },
+          "Category": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "Category"
+          },
+          "Priority": {
+            "type": "string",
+            "maxLength": 1,
+            "description": "Priority"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "idempotentHint": true
+      },
+      "call": {
+        "kind": "update",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "fields": [
+          {
+            "name": "Title",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Description",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Category",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Priority",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_delete",
+      "title": "Delete a Ticket",
+      "description": "Deletes a ticket and its comments (managers only). Ask the user to confirm first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true
+      },
+      "call": {
+        "kind": "delete",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_create_Comment",
+      "title": "Create a Comment of a Ticket",
+      "description": "Adds a comment (CommentText) to a ticket that is not closed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          },
+          "CommentText": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Comment"
+          }
+        },
+        "required": [
+          "TicketID",
+          "CommentText"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "createChild",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "navigation": "_Comment",
+        "fields": [
+          {
+            "name": "CommentText",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_takeOver",
+      "title": "takeOver (Ticket)",
+      "description": "Takes over a new ticket, or one another agent works on: the user becomes its agent and the ticket is in progress (agents of the team of the ticket).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "action",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "operation": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.takeOver",
+        "collectionBound": false,
+        "fields": []
+      }
+    },
+    {
+      "name": "Ticket_resolve",
+      "title": "resolve (Ticket)",
+      "description": "Resolves a ticket in progress with the text of its Resolution (agents of the team of the ticket).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          },
+          "Resolution": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "TicketID",
+          "Resolution"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "action",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "operation": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.resolve",
+        "collectionBound": false,
+        "fields": [
+          {
+            "name": "Resolution",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket_reopen",
+      "title": "reopen (Ticket)",
+      "description": "Reopens a resolved ticket: it is in progress again (requester or agent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "action",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "operation": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.reopen",
+        "collectionBound": false,
+        "fields": []
+      }
+    },
+    {
+      "name": "Ticket_close",
+      "title": "close (Ticket)",
+      "description": "Closes a resolved ticket (requester or agent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          }
+        },
+        "required": [
+          "TicketID"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {},
+      "call": {
+        "kind": "action",
+        "set": "Ticket",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          }
+        ],
+        "operation": "com.sap.gateway.srvd.zhd_ui_ticket.v0001.close",
+        "collectionBound": false,
+        "fields": []
+      }
+    },
+    {
+      "name": "Comment_list",
+      "title": "List Comments",
+      "description": "Lists the comments of the tickets the user may see; filter by ticket with TicketID eq '00001001'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. CommentText eq 'X'"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "Comment",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "CommentNo",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Comment_get",
+      "title": "Read a Comment",
+      "description": "Reads one comment by its key (TicketID, CommentNo).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "TicketID": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^\\d*$",
+            "description": "Ticket"
+          },
+          "CommentNo": {
+            "type": "string",
+            "maxLength": 4,
+            "pattern": "^\\d*$",
+            "description": "Comment"
+          }
+        },
+        "required": [
+          "TicketID",
+          "CommentNo"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "get",
+        "set": "Comment",
+        "keys": [
+          {
+            "name": "TicketID",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "CommentNo",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TicketStats_list",
+      "title": "List Tickets by Status and Priority",
+      "description": "Counts the tickets by status and priority (all teams): TicketCount per Status / Priority.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. StatusName eq 'X'"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "TicketStats",
+        "keys": [
+          {
+            "name": "Status",
+            "edm": "Edm.String"
+          },
+          {
+            "name": "Priority",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Category_list",
+      "title": "List Category entries",
+      "description": "Lists the categories of tickets and the team that handles each one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. CategoryName eq 'X'"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "Category",
+        "keys": [
+          {
+            "name": "Category",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Priority_list",
+      "title": "List Priority entries",
+      "description": "Lists the priorities (1 very high to 4 low).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. PriorityName eq 'X'"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "Priority",
+        "keys": [
+          {
+            "name": "Priority",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Status_list",
+      "title": "List Status entries",
+      "description": "Lists the statuses of the tickets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "OData $filter, e.g. StatusName eq 'X'"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties to return (all by default)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "OData $orderby, e.g. Name desc"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of entries (default 50)"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip (paging)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "call": {
+        "kind": "list",
+        "set": "Status",
+        "keys": [
+          {
+            "name": "Status",
+            "edm": "Edm.String"
+          }
+        ]
+      }
+    }
+  ]
+}

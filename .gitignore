@@ -1,0 +1,4 @@
+.rapt/
+node_modules/
+.vercel/
+.env

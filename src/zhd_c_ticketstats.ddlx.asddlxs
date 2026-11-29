@@ -1,0 +1,29 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Statistic',
+  typeNamePlural: 'Tickets by Status and Priority',
+  title: { type: #STANDARD, value: 'StatusName' }
+}
+@UI.chart: [ { qualifier: 'ByStatus', title: 'Tickets by status', chartType: #COLUMN,
+               dimensions: [ 'StatusName' ], measures: [ 'TicketCount' ] } ]
+@UI.presentationVariant: [ { sortOrder: [ { by: 'Status', direction: #ASC } ],
+                             visualizations: [ { type: #AS_CHART, qualifier: 'ByStatus' }, { type: #AS_LINEITEM } ] } ]
+annotate entity ZHD_C_TicketStats with
+{
+  @UI.hidden: true
+  Status;
+
+  @UI.hidden: true
+  Priority;
+
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         selectionField: [ { position: 10 } ] }
+  StatusName;
+
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         selectionField: [ { position: 20 } ] }
+  PriorityName;
+
+  @UI.lineItem: [ { position: 30, importance: #HIGH } ]
+  TicketCount;
+}

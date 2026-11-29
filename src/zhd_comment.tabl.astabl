@@ -1,0 +1,14 @@
+@EndUserText.label : 'Comments of the helpdesk tickets'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zhd_comment {
+  key client                : abap.clnt not null;
+  key ticket_id             : abap.numc(8) not null;
+  key comment_no            : abap.numc(4) not null;
+  comment_text              : abap.char(1000);
+  created_by                : abp_creation_user;
+  created_at                : abp_creation_tstmpl;
+  local_last_changed_at     : abp_locinst_lastchange_tstmpl;
+}

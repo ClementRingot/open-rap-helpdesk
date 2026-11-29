@@ -1,0 +1,28 @@
+{
+  "name": "@open-rap/runtime",
+  "version": "0.2.1-rapt.b56a3512",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@abaplint/runtime": "2.14.33",
+    "@open-rap/model": "file:../open-rap-model",
+    "chevrotain": "13.2.0",
+    "fast-xml-parser": "5.12.0",
+    "fastify": "5.12.8",
+    "jose": "6.2.16",
+    "kysely": "0.29.8",
+    "nodemailer": "10.5.0",
+    "pg": "8.23.1"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

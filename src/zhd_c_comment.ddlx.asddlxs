@@ -1,0 +1,33 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Comment',
+  typeNamePlural: 'Comments',
+  title: { type: #STANDARD, value: 'CreatedBy' },
+  description: { type: #STANDARD, value: 'CommentText' }
+}
+@UI.presentationVariant: [ { sortOrder: [ { by: 'CommentNo', direction: #ASC } ] } ]
+annotate entity ZHD_C_Comment with
+{
+  @UI.facet: [ { id: 'Comment', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Comment', position: 10 } ]
+  @UI.hidden: true
+  TicketID;
+
+  @UI.lineItem: [ { position: 10, importance: #LOW } ]
+  CommentNo;
+
+  @UI: { lineItem:       [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  @UI.multiLineText: true
+  CommentText;
+
+  @UI: { lineItem:       [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  CreatedBy;
+
+  @UI: { lineItem:       [ { position: 40, importance: #MEDIUM } ],
+         identification: [ { position: 30 } ] }
+  CreatedAt;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

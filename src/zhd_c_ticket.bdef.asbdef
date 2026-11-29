@@ -1,0 +1,23 @@
+projection;
+strict ( 2 );
+
+define behavior for ZHD_C_Ticket alias Ticket
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use action takeOver;
+  use action resolve;
+  use action reopen;
+  use action close;
+
+  use association _Comment { create; }
+}
+
+define behavior for ZHD_C_Comment alias Comment
+use etag
+{
+  use association _Ticket;
+}

@@ -1,0 +1,96 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Ticket',
+  typeNamePlural: 'Tickets',
+  title: { type: #STANDARD, value: 'Title' },
+  description: { type: #STANDARD, value: 'TicketID' }
+}
+@UI.presentationVariant: [ { sortOrder: [ { by: 'TicketID', direction: #DESC } ] } ]
+annotate entity ZHD_C_Ticket with
+{
+  @UI.facet: [ { id: 'Status', purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Status', position: 10 },
+               { id: 'Priority', purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Priority', position: 20 },
+               { id: 'Ticket', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Ticket', position: 10 },
+               { id: 'Handling', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE, targetQualifier: 'Handling', label: 'Handling', position: 20 },
+               { id: 'Comment', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Comments', position: 30, targetElement: '_Comment' } ]
+  @UI: { lineItem:       [ { position: 10, importance: #HIGH } ],
+         selectionField: [ { position: 10 } ] }
+  TicketID;
+
+  @UI: { lineItem:       [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  Title;
+
+  @UI.identification: [ { position: 20 } ]
+  @UI.multiLineText: true
+  Description;
+
+  @UI: { lineItem:       [ { position: 30, importance: #MEDIUM } ],
+         identification: [ { position: 30 } ],
+         selectionField: [ { position: 20 } ] }
+  @UI.textArrangement: #TEXT_ONLY
+  Category;
+
+  @UI: { lineItem:       [ { position: 40, importance: #HIGH, criticality: 'PriorityCriticality' } ],
+         identification: [ { position: 40, criticality: 'PriorityCriticality' } ],
+         dataPoint:      { qualifier: 'Priority', title: 'Priority', criticality: 'PriorityCriticality' },
+         selectionField: [ { position: 30 } ] }
+  @UI.textArrangement: #TEXT_ONLY
+  Priority;
+
+  @UI: { lineItem:       [ { position: 50, importance: #HIGH, criticality: 'StatusCriticality' },
+                           { type: #FOR_ACTION, dataAction: 'takeOver', label: 'Take Over' } ],
+         identification: [ { type: #FOR_ACTION, dataAction: 'takeOver', label: 'Take Over', position: 10 },
+                           { type: #FOR_ACTION, dataAction: 'resolve', label: 'Resolve', position: 20 },
+                           { type: #FOR_ACTION, dataAction: 'reopen', label: 'Reopen', position: 30 },
+                           { type: #FOR_ACTION, dataAction: 'close', label: 'Close', position: 40 } ],
+         dataPoint:      { qualifier: 'Status', title: 'Status', criticality: 'StatusCriticality' },
+         selectionField: [ { position: 40 } ] }
+  @UI.textArrangement: #TEXT_ONLY
+  Status;
+
+  @UI: { lineItem:   [ { position: 60, importance: #MEDIUM } ],
+         fieldGroup: [ { qualifier: 'Handling', position: 10 } ],
+         selectionField: [ { position: 50 } ] }
+  Team;
+
+  @UI: { lineItem:   [ { position: 70, importance: #MEDIUM } ],
+         fieldGroup: [ { qualifier: 'Handling', position: 20 } ],
+         selectionField: [ { position: 60 } ] }
+  AssignedTo;
+
+  @UI.fieldGroup: [ { qualifier: 'Handling', position: 30 } ]
+  @UI.multiLineText: true
+  Resolution;
+
+  @UI: { lineItem:   [ { position: 80, importance: #LOW } ],
+         fieldGroup: [ { qualifier: 'Handling', position: 40 } ] }
+  CreatedBy;
+
+  @UI.fieldGroup: [ { qualifier: 'Handling', position: 50 } ]
+  CreatedAt;
+
+  @UI.fieldGroup: [ { qualifier: 'Handling', position: 60 } ]
+  LastChangedAt;
+
+  @UI.hidden: true
+  CategoryName;
+
+  @UI.hidden: true
+  PriorityName;
+
+  @UI.hidden: true
+  PriorityCriticality;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  StatusCriticality;
+
+  @UI.hidden: true
+  LastChangedBy;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

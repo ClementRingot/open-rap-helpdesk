@@ -1,0 +1,48 @@
+<mvc:View controllerName="rapt.app.controller.Object" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:form="sap.ui.layout.form" xmlns:core="sap.ui.core">
+  <uxap:ObjectPageLayout id="page" showFooter="{ui>/editMode}" upperCaseAnchorBar="false" busy="{ui>/busy}" busyIndicatorDelay="0">
+    <uxap:customData><core:CustomData key="set" value="TicketStats"/></uxap:customData>
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle id="headerTitle">
+        <uxap:breadcrumbs><Breadcrumbs id="breadcrumbs" currentLocationText="Statistic"><Link id="crumbList" text="Tickets" press=".onNavList"/></Breadcrumbs></uxap:breadcrumbs>
+        <uxap:heading><Title text="{StatusName}" wrapping="true"/></uxap:heading>
+        <uxap:snappedTitleOnMobile><Title text="Statistic"/></uxap:snappedTitleOnMobile>
+        <uxap:expandedContent><VBox><Text text="Statistic"/></VBox></uxap:expandedContent>
+        <uxap:actions>
+          
+          
+          
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+    
+    <uxap:sections>
+    <uxap:ObjectPageSection id="section_General" title="General Information" titleUppercase="false">
+      <uxap:subSections>
+        <uxap:ObjectPageSubSection id="sub_General" title="General Information" showTitle="false">
+          <uxap:blocks>
+            <form:SimpleForm id="form_General" editable="true" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="4">
+              <form:content>
+                <Label text="Status"/>
+                <Text id="text_field_General_StatusName" text="{StatusName}"/>
+                <Label text="Priority"/>
+                <Text id="text_field_General_PriorityName" text="{PriorityName}"/>
+                <Label text="Tickets"/>
+                <ObjectNumber id="text_field_General_TicketCount" number="{TicketCount}" emphasized="false"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:blocks>
+        </uxap:ObjectPageSubSection>
+      </uxap:subSections>
+    </uxap:ObjectPageSection>
+    </uxap:sections>
+    <uxap:footer>
+      <OverflowToolbar>
+        <Button id="messages" icon="sap-icon://message-popup" type="Negative" text="{= ${message>/}.length }" visible="{= ${message>/}.length > 0 }" press=".onMessages"/>
+        <ToolbarSpacer/>
+        <DraftIndicator id="draftStatus" visible="{ui>/draft}" minDisplayTime="500"/>
+        <Button id="save" text="{= ${ui>/createMode} ? 'Create' : 'Save' }" type="Emphasized" press=".onSave"/>
+        <Button id="cancel" text="{= ${ui>/draft} ? 'Discard Draft' : 'Cancel' }" press=".onCancel"/>
+      </OverflowToolbar>
+    </uxap:footer>
+  </uxap:ObjectPageLayout>
+</mvc:View>

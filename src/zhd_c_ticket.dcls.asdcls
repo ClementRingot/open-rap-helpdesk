@@ -1,0 +1,6 @@
+@EndUserText.label: 'Tickets (projection): as the tickets'
+@MappingRole: true
+define role ZHD_C_TICKET {
+  grant select on ZHD_C_Ticket
+    where inheriting conditions from entity ZHD_R_Ticket;
+}

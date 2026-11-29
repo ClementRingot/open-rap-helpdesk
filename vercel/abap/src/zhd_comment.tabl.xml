@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TABL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD02V>
+    <TABNAME>ZHD_COMMENT</TABNAME>
+    <DDLANGUAGE>E</DDLANGUAGE>
+    <TABCLASS>TRANSP</TABCLASS>
+    <DDTEXT>Comments of the helpdesk tickets</DDTEXT>
+    <CONTFLAG>A</CONTFLAG>
+   </DD02V>
+   <DD03P_TABLE>
+    <DD03P>
+     <FIELDNAME>TICKET_ID</FIELDNAME>
+     <KEYFLAG>X</KEYFLAG>
+     <DATATYPE>NUMC</DATATYPE>
+     <LENG>000008</LENG>
+     <NOTNULL>X</NOTNULL>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>COMMENT_NO</FIELDNAME>
+     <KEYFLAG>X</KEYFLAG>
+     <DATATYPE>NUMC</DATATYPE>
+     <LENG>000004</LENG>
+     <NOTNULL>X</NOTNULL>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>COMMENT_TEXT</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>001000</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>CREATED_BY</FIELDNAME>
+     <DATATYPE>CHAR</DATATYPE>
+     <LENG>000012</LENG>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>CREATED_AT</FIELDNAME>
+     <DATATYPE>DEC</DATATYPE>
+     <LENG>000021</LENG>
+     <DECIMALS>000007</DECIMALS>
+    </DD03P>
+    <DD03P>
+     <FIELDNAME>LOCAL_LAST_CHANGED_AT</FIELDNAME>
+     <DATATYPE>DEC</DATATYPE>
+     <LENG>000021</LENG>
+     <DECIMALS>000007</DECIMALS>
+    </DD03P>
+   </DD03P_TABLE>
+  </asx:values>
+ </asx:abap>
+</abapGit>
