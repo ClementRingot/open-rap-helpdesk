@@ -39,7 +39,7 @@
       <VBox id="content" renderType="Bare" height="100%">
       
       
-      <Table id="table" visible="{= ${lr>/view} !== 'chart' }" growing="true" growingThreshold="25" growingScrollToLoad="true" mode="SingleSelectLeft" selectionChange=".onSelectionChange" updateFinished=".onUpdateFinished" sticky="ColumnHeaders,HeaderToolbar"
+      <Table id="table" autoPopinMode="true" contextualWidth="Auto" popinLayout="Block" visible="{= ${lr>/view} !== 'chart' }" growing="true" growingThreshold="25" growingScrollToLoad="true" mode="SingleSelectLeft" selectionChange=".onSelectionChange" updateFinished=".onUpdateFinished" sticky="ColumnHeaders,HeaderToolbar"
         items="{path: '/Ticket', parameters: {$count: true, $orderby: 'TicketID desc'}}">
         <headerToolbar>
           <OverflowToolbar>
@@ -56,14 +56,14 @@
           </OverflowToolbar>
         </headerToolbar>
         <columns>
-            <Column id="TicketCol_TicketID" visible="{= %{lr>/columns/TicketID} !== false }"><Text text="Ticket"/></Column>
-            <Column id="TicketCol_Title" visible="{= %{lr>/columns/Title} !== false }"><Text text="Title"/></Column>
-            <Column id="TicketCol_Category" visible="{= %{lr>/columns/Category} !== false }"><Text text="Category"/></Column>
-            <Column id="TicketCol_Priority" visible="{= %{lr>/columns/Priority} !== false }"><Text text="Priority"/></Column>
-            <Column id="TicketCol_Status" visible="{= %{lr>/columns/Status} !== false }"><Text text="Status"/></Column>
-            <Column id="TicketCol_Team" visible="{= %{lr>/columns/Team} !== false }"><Text text="Team"/></Column>
-            <Column id="TicketCol_AssignedTo" visible="{= %{lr>/columns/AssignedTo} !== false }"><Text text="Assigned To"/></Column>
-            <Column id="TicketCol_CreatedBy" visible="{= %{lr>/columns/CreatedBy} !== false }" demandPopin="true" minScreenWidth="Tablet"><Text text="Created By"/></Column>
+            <Column id="TicketCol_TicketID" visible="{= %{lr>/columns/TicketID} !== false }" importance="High"><Text text="Ticket"/></Column>
+            <Column id="TicketCol_Title" visible="{= %{lr>/columns/Title} !== false }" importance="High"><Text text="Title"/></Column>
+            <Column id="TicketCol_Category" visible="{= %{lr>/columns/Category} !== false }" importance="Medium"><Text text="Category"/></Column>
+            <Column id="TicketCol_Priority" visible="{= %{lr>/columns/Priority} !== false }" importance="High"><Text text="Priority"/></Column>
+            <Column id="TicketCol_Status" visible="{= %{lr>/columns/Status} !== false }" importance="High"><Text text="Status"/></Column>
+            <Column id="TicketCol_Team" visible="{= %{lr>/columns/Team} !== false }" importance="Medium"><Text text="Team"/></Column>
+            <Column id="TicketCol_AssignedTo" visible="{= %{lr>/columns/AssignedTo} !== false }" importance="Medium"><Text text="Assigned To"/></Column>
+            <Column id="TicketCol_CreatedBy" visible="{= %{lr>/columns/CreatedBy} !== false }" importance="Low"><Text text="Created By"/></Column>
             
         </columns>
         <items>
