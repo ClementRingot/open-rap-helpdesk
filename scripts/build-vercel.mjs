@@ -23,7 +23,8 @@ const runtime = JSON.parse(readFileSync(path.join(out, "vendor", "open-rap-runti
 pkg.dependencies.kysely = runtime.dependencies.kysely;
 // no embedded database on Vercel: PostgreSQL (Neon) through DATABASE_URL
 delete pkg.optionalDependencies;
-pkg.engines = { node: "22.x" };
+// Node 24: @abaplint/runtime loads an ES module with require(), refused by the Node 22 runtime of Vercel
+pkg.engines = { node: "24.x" };
 writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
 
 // a lock written again: the embedded runtime changes version at each build, and an old lock
