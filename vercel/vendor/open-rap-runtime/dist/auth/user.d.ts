@@ -2,7 +2,10 @@
 export interface User {
     /** Identifier from the identity provider (or the development user). */
     id: string;
-    /** User name in ABAP form: upper case, at most 12 characters (sy-uname, CreatedBy…). */
+    /**
+     * User name in ABAP form, at most 12 characters (sy-uname, CreatedBy…): unique per identifier
+     * once the service has resolved it (auth/abap-users.ts, D114).
+     */
     abapName: string;
     name?: string;
     email?: string;
@@ -13,6 +16,7 @@ export interface User {
     /** Browser sessions: the session identifier (the CSRF token is bound to it). */
     session?: string;
 }
+/** The preliminary ABAP name of an identifier, before the service gives it its unique name (D114). */
 export declare function abapUserName(id: string): string;
 /**
  * The user of the development mode (AUTH_MODE=none). Without given roles (`*`) it has every

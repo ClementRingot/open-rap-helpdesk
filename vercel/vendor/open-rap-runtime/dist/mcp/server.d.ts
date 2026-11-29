@@ -13,12 +13,15 @@
 import type { FastifyInstance } from "fastify";
 import type { McpToolModel, McpToolsModel } from "@open-rap/model";
 import { type Authenticator, type AuthOptions } from "../auth/auth.js";
+import type { User } from "../auth/user.js";
 import type { ODataHandler, ODataRequest } from "../odata/handler.js";
 export declare const MCP_PATH = "/mcp";
 export interface McpOptions {
     tools: McpToolsModel;
     handler: ODataHandler;
     authenticator: Authenticator;
+    /** The user with their unique ABAP name (D114); default: the user as authenticated. */
+    resolveUser?: (user: User) => Promise<User>;
 }
 /** The OData request of a tool call. */
 export declare function odataRequest(tool: McpToolModel, args: Record<string, unknown>): ODataRequest;

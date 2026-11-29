@@ -239,6 +239,10 @@ export function registerMcp(app, options) {
             const status = error instanceof AuthenticationError ? error.status : 401;
             return reply.status(status).header("WWW-Authenticate", challenge(status, request.headers.authorization !== undefined)).send({ jsonrpc: "2.0", id: null, error: { code: -32001, message: error.message } });
         }
+        // the ABAP name of the user, unique (D114)
+        if (options.resolveUser !== undefined) {
+            who = await options.resolveUser(who);
+        }
         let payload;
         try {
             payload = typeof request.body === "string" ? JSON.parse(request.body) : request.body;

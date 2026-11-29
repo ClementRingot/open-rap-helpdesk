@@ -70,7 +70,9 @@ Free Auth0 tenant (the steps work the same with Keycloak or another OIDC provide
    | `carol@helpdesk.demo` | `ticket_manager` | `{ "rapt_user": "CAROL" }` |
 
    The seed data use these names: Alice already has tickets, Bob is the agent of the IT team.
-   Show their passwords on the page where you share the demo.
+   Show their passwords on the page where you share the demo. A visitor who signs up with their
+   own account is known by their e-mail; longer than 12 characters, it gets a generated ABAP
+   name (`CB9980000001`…) in `CreatedBy`, unique to them.
 5. **Action** (*Actions* → *Library* → *Create* → *Login / Post Login*), then add it to the
    *Login* flow. It puts the user, the roles and the team into the ID token (browser sessions)
    and the access token (MCP); anyone who signs up gets the role `ticket_requester`:
@@ -79,8 +81,8 @@ Free Auth0 tenant (the steps work the same with Keycloak or another OIDC provide
    exports.onExecutePostLogin = async (event, api) => {
      const roles = event.authorization?.roles?.length ? event.authorization.roles : ["ticket_requester"];
      const meta = event.user.app_metadata ?? {};
-     const user = String(meta.rapt_user ?? event.user.nickname ?? event.user.email ?? event.user.user_id)
-       .replace(/@.*/, "").toUpperCase().slice(0, 12);
+     // the full identifier: Open RAP Runtime gives a unique ABAP name to the longer ones (CB…)
+     const user = String(meta.rapt_user ?? event.user.email ?? event.user.user_id);
      for (const token of [api.idToken, api.accessToken]) {
        token.setCustomClaim("rapt_user", user);
        token.setCustomClaim("rapt_roles", roles);

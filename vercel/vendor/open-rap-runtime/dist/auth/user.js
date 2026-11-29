@@ -1,4 +1,5 @@
 /** The authenticated user of a request. */
+/** The preliminary ABAP name of an identifier, before the service gives it its unique name (D114). */
 export function abapUserName(id) {
     return id.toUpperCase().slice(0, 12);
 }

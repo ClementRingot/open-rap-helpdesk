@@ -6,7 +6,7 @@
 //   node scripts/build-vercel.mjs                 # rapt on the PATH
 //   RAPT="node ../rap-transpiler/packages/compiler/dist/cli.js" node scripts/build-vercel.mjs
 import { execSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,14 @@ pkg.dependencies.kysely = runtime.dependencies.kysely;
 delete pkg.optionalDependencies;
 pkg.engines = { node: "22.x" };
 writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+
+// a lock written again: the embedded runtime changes version at each build, and an old lock
+// (or the node_modules cache of Vercel) would keep the previous copy of vendor/
+rmSync(path.join(out, "package-lock.json"), { force: true });
+// a local install (to try the function) would keep the old copy, and npm would write the lock
+// from it without the integrity of the packages: the lock is resolved from the registry
+rmSync(path.join(out, "node_modules"), { recursive: true, force: true });
+execSync("npm install --package-lock-only --no-audit --no-fund", { cwd: out, stdio: "inherit" });
 
 // Vercel serves the static files of public/ only: everything else goes to the function
 mkdirSync(path.join(out, "public"), { recursive: true });
